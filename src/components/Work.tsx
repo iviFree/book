@@ -31,15 +31,25 @@ function CaseItem({ c, index }: { c: Case; index: number }) {
         viewport={{ once: true, margin: '0px 0px -15% 0px' }}
         transition={{ duration: 1.2, ease }}
       >
-        <motion.img
-          src={c.img}
-          alt={t(c.alt)}
-          loading={index < 2 ? 'eager' : 'lazy'}
-          decoding="async"
-          width={1600}
-          height={1235}
-          style={{ y, scale: 1.18 }}
-        />
+        {c.img && c.alt ? (
+          <motion.img
+            src={c.img}
+            alt={t(c.alt)}
+            loading={index < 2 ? 'eager' : 'lazy'}
+            decoding="async"
+            width={1600}
+            height={1235}
+            style={{ y, scale: 1.18 }}
+          />
+        ) : c.visual ? (
+          // Typographic panel for projects without screenshots yet.
+          <div className="case-visual">
+            <motion.span className="case-visual-big" style={{ y }}>
+              {c.visual.big}
+            </motion.span>
+            <span className="case-visual-label">{t(c.visual.label)}</span>
+          </div>
+        ) : null}
       </motion.div>
 
       <div className="case-body">

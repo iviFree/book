@@ -32,7 +32,7 @@ export default function Experience() {
         <ol className="jobs">
           {jobs.map((j, i) => (
             <Reveal as="li" key={j.company} delay={Math.min(i, 6) * 0.04}>
-              <span className="job-years">{j.years === 'now' ? t(ui.now) : j.years}</span>
+              <span className="job-years">{j.years.replace('now', t(ui.now))}</span>
               <span className="job-company">{j.company}</span>
               <span className="job-role">
                 {t(j.role)}

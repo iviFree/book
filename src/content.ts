@@ -23,8 +23,8 @@ export const ui = {
     es: 'Diseño y construyo experiencias web que funcionan para todas las personas.',
   },
   heroBody: {
-    en: "Accessibility UX Engineer at Thomson Reuters. For more than 15 years I've turned ideas into fast, inclusive interfaces for brands like Totalplay, Google, Wendy's and TikTok LIVE.",
-    es: 'Ingeniero de accesibilidad y UX en Thomson Reuters. Desde hace más de 15 años convierto ideas en interfaces rápidas e incluyentes para marcas como Totalplay, Google, Wendy’s y TikTok LIVE.',
+    en: "Accessibility UX Engineer at Thomson Reuters. For more than 15 years I've turned ideas into fast, inclusive interfaces for brands like Totalplay, Google, TikTok LIVE and El Palacio de Hierro, and today AI is part of how I design and build every day.",
+    es: 'Ingeniero de accesibilidad y UX en Thomson Reuters. Desde hace más de 15 años convierto ideas en interfaces rápidas e incluyentes para marcas como Totalplay, Google, TikTok LIVE y El Palacio de Hierro, y hoy la IA es parte de cómo diseño y desarrollo todos los días.',
   },
   heroCtaWork: { en: 'See my work', es: 'Ver proyectos' },
   heroCtaContact: { en: "Let's talk", es: 'Hablemos' },
@@ -111,10 +111,10 @@ export const ui = {
       },
     },
     {
-      t: { en: 'Tested, not assumed', es: 'Probado, no supuesto' },
+      t: { en: 'AI speeds me up; testing keeps it honest', es: 'La IA me acelera; las pruebas lo mantienen honesto' },
       d: {
-        en: 'Keyboard only, NVDA, VoiceOver, 400% zoom and contrast checks before anything ships. Automated tools catch some issues; people catch the rest.',
-        es: 'Solo teclado, NVDA, VoiceOver, zoom al 400% y revisión de contraste antes de publicar. Las herramientas automáticas encuentran una parte; las personas, el resto.',
+        en: 'I use AI every day to prototype and build faster, but the logic, the decisions and the accessibility review stay with me: keyboard only, NVDA, VoiceOver, 400% zoom and contrast checks before anything ships.',
+        es: 'Uso IA todos los días para prototipar y construir más rápido, pero la lógica, las decisiones y la revisión de accesibilidad son mías: solo teclado, NVDA, VoiceOver, zoom al 400% y revisión de contraste antes de publicar.',
       },
     },
   ],
@@ -147,6 +147,13 @@ export const ui = {
         es: ['HTML semántico y CSS moderno', 'JavaScript y React', 'Sitios responsivos, mobile-first', 'Email en HTML', 'Rendimiento'],
       },
     },
+    {
+      t: { en: 'AI', es: 'IA' },
+      items: {
+        en: ['AI-assisted design and development', 'Rapid prototyping with AI', 'Turning business logic into working tools fast', 'Prompting and AI workflows', 'Reviewing AI-generated code for quality and accessibility'],
+        es: ['Diseño y desarrollo asistidos por IA', 'Prototipos rápidos con IA', 'Convertir reglas de negocio en herramientas funcionales, rápido', 'Prompts y flujos de trabajo con IA', 'Revisión de código generado por IA: calidad y accesibilidad'],
+      },
+    },
   ],
 
   expLabel: { en: 'Experience', es: 'Experiencia' },
@@ -169,14 +176,14 @@ export const ui = {
   archive: { en: 'Portfolio archive 2008–2020 (PDF)', es: 'Portafolio 2008–2020 (PDF)' },
 
   footer: {
-    en: 'Designed and built in Mexico City with React and Motion. Built to WCAG 2.2 AA: if something here doesn’t work for you, please tell me.',
-    es: 'Diseñado y desarrollado en la Ciudad de México con React y Motion. Hecho con WCAG 2.2 AA: si algo aquí no te funciona, por favor avísame.',
+    en: 'Designed and built in Mexico City with React, Motion and an AI-assisted workflow. Built to WCAG 2.2 AA: if something here doesn’t work for you, please tell me.',
+    es: 'Diseñado y desarrollado en la Ciudad de México con React, Motion y un flujo de trabajo asistido por IA. Hecho con WCAG 2.2 AA: si algo aquí no te funciona, por favor avísame.',
   },
   backTop: { en: 'Back to top', es: 'Volver arriba' },
 } satisfies Record<string, unknown>
 
 export const brands = [
-  'Thomson Reuters', 'Totalplay', 'Google', 'Waze', 'TikTok LIVE', "Wendy's", 'Banco de Alimentos de México',
+  'Thomson Reuters', 'Totalplay', 'Google', 'Waze', 'TikTok LIVE', 'El Palacio de Hierro', "Wendy's", 'Banco de Alimentos de México',
   'Internet NOX', 'CORPOGas', 'MUTEM', 'Vindow', 'Artifier', 'Manura',
 ]
 
@@ -188,14 +195,61 @@ export type Case = {
   role: T
   year: string
   stack: string
-  img: string
-  alt: T
+  img?: string
+  alt?: T
+  visual?: { big: string; label: T }
   challenge: T
   did: T
   url?: string
 }
 
 export const cases: Case[] = [
+  {
+    id: 'copa-live',
+    client: 'TikTok LIVE · Copa LIVE',
+    via: { en: 'Partner agency · Freelance', es: 'Agencia aliada · Freelance' },
+    summary: {
+      en: 'Guest access system for TikTok LIVE’s invite-only creator event: personal codes by email and check-in at the door.',
+      es: 'Sistema de acceso para el evento exclusivo de creadores de TikTok LIVE: códigos personales por correo y registro en la entrada.',
+    },
+    role: { en: 'Solution design & development', es: 'Diseño de la solución y desarrollo' },
+    year: '2025',
+    stack: 'Web app · Unique access codes · Email · AI-assisted development',
+    img: '/work/copa-live.webp',
+    alt: {
+      en: 'The Copa LIVE 2025 invitation in three languages side by side: pink background, Copa LIVE logo and the figures 160 creators, 17 regions, 5 challenges, 1 winner.',
+      es: 'La invitación de Copa LIVE 2025 en tres idiomas lado a lado: fondo rosa, logo de Copa LIVE y las cifras 160 creadores, 17 regiones, 5 retos, 1 ganador.',
+    },
+    challenge: {
+      en: 'Copa LIVE was an invite-only party for creators from across the Americas. The agency needed a reliable way to make sure only invited guests got in, without slowing down the line at the door.',
+      es: 'Copa LIVE fue una fiesta solo con invitación para creadores de todo el continente. La agencia necesitaba una forma confiable de asegurar que solo entraran los invitados, sin hacer lenta la fila en la puerta.',
+    },
+    did: {
+      en: 'I designed the logic and built the system end to end: each guest received a personal code by email; at the door, staff entered the code and the screen showed the guest’s details and social handle so they could verify the person against their TikTok profile before letting them in.',
+      es: 'Diseñé la lógica y desarrollé el sistema completo: cada invitado recibía un código personal por correo; en la entrada, el staff capturaba el código y la pantalla mostraba los datos del invitado y su usuario para comprobar, con su perfil de TikTok, que era la persona correcta antes de dejarlo pasar.',
+    },
+  },
+  {
+    id: 'palacio',
+    client: 'El Palacio de Hierro Polanco',
+    via: { en: 'Partner agency · Freelance', es: 'Agencia aliada · Freelance' },
+    summary: {
+      en: 'Access and check-in system for the anniversary celebration of El Palacio de Hierro Polanco, with 1,500 to 2,000 guests.',
+      es: 'Sistema de acceso y registro para la celebración de aniversario de El Palacio de Hierro Polanco, con 1,500 a 2,000 invitados.',
+    },
+    role: { en: 'Solution design & development', es: 'Diseño de la solución y desarrollo' },
+    year: '2025',
+    stack: 'Web app · Unique access codes · Email · AI-assisted development',
+    visual: { big: '2,000', label: { en: 'guests checked in with personal access codes', es: 'invitados registrados con códigos de acceso personales' } },
+    challenge: {
+      en: 'An event four times bigger than Copa LIVE, with special requirements from several of the people and teams involved, and no room for a bottleneck at the entrance.',
+      es: 'Un evento cuatro veces más grande que Copa LIVE, con requerimientos especiales de varias de las personas y equipos involucrados, y sin margen para que se hiciera un cuello de botella en la entrada.',
+    },
+    did: {
+      en: 'I adapted and scaled the access system: personal codes sent by email, fast check-in at the door with guest verification, and custom rules for the special requests of each stakeholder.',
+      es: 'Adapté y escalé el sistema de acceso: códigos personales enviados por correo, registro rápido en la entrada con verificación del invitado y reglas a la medida para las peticiones especiales de cada involucrado.',
+    },
+  },
   {
     id: 'totalplay',
     client: 'Totalplay',
@@ -269,30 +323,6 @@ export const cases: Case[] = [
     did: {
       en: 'I built the registration and reminder emails for events like Google Mexico’s Fintech Summit, the Women Will workshop at Google Colombia and the Waze Carpool launch (#movethecity).',
       es: 'Desarrollé los correos de registro y recordatorio de eventos como el Fintech Summit de Google México, el taller Women Will en Google Colombia y el lanzamiento de Waze Carpool (#movethecity).',
-    },
-  },
-  {
-    id: 'copa-live',
-    client: 'TikTok LIVE · Copa LIVE',
-    summary: {
-      en: 'Email invitation in Spanish, English and Portuguese for TikTok LIVE’s creator event in Los Cabos.',
-      es: 'Invitación por correo en español, inglés y portugués para el evento de creadores de TikTok LIVE en Los Cabos.',
-    },
-    role: { en: 'Email Design & Development', es: 'Diseño y desarrollo de email' },
-    year: '2025',
-    stack: 'HTML · CSS for email',
-    img: '/work/copa-live.webp',
-    alt: {
-      en: 'The Copa LIVE 2025 invitation in three languages side by side: pink background, Copa LIVE logo and the figures 160 creators, 17 regions, 5 challenges, 1 winner.',
-      es: 'La invitación de Copa LIVE 2025 en tres idiomas lado a lado: fondo rosa, logo de Copa LIVE y las cifras 160 creadores, 17 regiones, 5 retos, 1 ganador.',
-    },
-    challenge: {
-      en: 'One invitation for 160 creators from 17 regions, in three languages, that had to work in every inbox and drive registrations.',
-      es: 'Una sola invitación para 160 creadores de 17 regiones, en tres idiomas, que funcionara en cualquier bandeja de entrada y llevara al registro.',
-    },
-    did: {
-      en: 'I produced the invitation in Spanish, English and Portuguese, keeping the event’s bold visual identity while making the schedule and the call to action easy to read.',
-      es: 'Produje la invitación en español, inglés y portugués, manteniendo la identidad visual del evento y haciendo fácil de leer el horario y el botón de registro.',
     },
   },
   {
@@ -414,7 +444,8 @@ export const more: More[] = [
 
 export type Job = { years: string; company: string; role: T; note?: T }
 export const jobs: Job[] = [
-  { years: 'now', company: 'Thomson Reuters', role: { en: 'Accessibility UX Engineer · Engineering', es: 'Ingeniero de accesibilidad y UX · Ingeniería' } },
+  { years: '2022–now', company: 'Thomson Reuters', role: { en: 'Accessibility UX Engineer · Engineering', es: 'Ingeniero de accesibilidad y UX · Ingeniería' } },
+  { years: '2025', company: 'Freelance', role: { en: 'Event access systems', es: 'Sistemas de acceso para eventos' }, note: { en: 'TikTok LIVE, El Palacio de Hierro', es: 'TikTok LIVE, El Palacio de Hierro' } },
   { years: '2020', company: 'Totalplay', role: { en: 'Front-End Developer', es: 'Desarrollador front-end' } },
   { years: '2019–2020', company: 'Solucionika · Internet NOX', role: { en: 'Front-End Developer & UI Designer', es: 'Desarrollador front-end y diseñador UI' } },
   { years: '2019', company: 'Tanque Group', role: { en: 'Freelance Email Developer', es: 'Desarrollador de email freelance' }, note: { en: 'Google, Waze', es: 'Google, Waze' } },
