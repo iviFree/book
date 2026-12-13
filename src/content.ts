@@ -1,0 +1,405 @@
+export type Lang = 'en' | 'es'
+type T = Record<Lang, string>
+
+export const EMAIL = 'alonso@ivicodin.com.mx'
+export const GITHUB = 'https://github.com/iviFree'
+
+export const ui = {
+  skip: { en: 'Skip to content', es: 'Saltar al contenido' },
+  navLabel: { en: 'Main', es: 'Principal' },
+  nav: {
+    work: { en: 'Work', es: 'Proyectos' },
+    approach: { en: 'Approach', es: 'Enfoque' },
+    experience: { en: 'Experience', es: 'Experiencia' },
+    contact: { en: 'Contact', es: 'Contacto' },
+  },
+  langSwitch: { en: 'Ver en español', es: 'View in English' },
+  langShort: { en: 'ES', es: 'EN' },
+  home: { en: 'Alonso Antúnez, home', es: 'Alonso Antúnez, inicio' },
+
+  heroEyebrow: { en: 'Accessibility & UX Engineer · Mexico City', es: 'Accesibilidad y UX · Ciudad de México' },
+  heroTitle: {
+    en: 'I design and build web experiences that work for everyone.',
+    es: 'Diseño y construyo experiencias web que funcionan para todas las personas.',
+  },
+  heroBody: {
+    en: "Accessibility and UX specialist at Thomson Reuters. For more than 15 years I've turned ideas into fast, inclusive interfaces for brands like Totalplay, Google, Wendy's and TikTok LIVE.",
+    es: 'Especialista en accesibilidad y UX en Thomson Reuters. Desde hace más de 15 años convierto ideas en interfaces rápidas e incluyentes para marcas como Totalplay, Google, Wendy’s y TikTok LIVE.',
+  },
+  heroCtaWork: { en: 'See my work', es: 'Ver proyectos' },
+  heroCtaContact: { en: "Let's talk", es: 'Hablemos' },
+  heroBig: { en: 'Accessible', es: 'Accesible' },
+
+  marqueeLabel: { en: 'Brands I have worked with', es: 'Marcas con las que he trabajado' },
+  pause: { en: 'Pause moving logos', es: 'Pausar logos en movimiento' },
+  play: { en: 'Play moving logos', es: 'Reanudar logos en movimiento' },
+
+  nowLabel: { en: 'Now', es: 'Hoy' },
+  nowTitle: {
+    en: 'Making products usable by everyone at Thomson Reuters.',
+    es: 'Hago que los productos de Thomson Reuters los pueda usar cualquier persona.',
+  },
+  nowBody: {
+    en: 'As an Accessibility & UX Specialist I work with designers and engineers so that what we ship works with a keyboard, a screen reader, a magnifier or a voice command. Audits against WCAG 2.2, accessible patterns and components, testing with assistive technology, and helping teams build accessibility into their process from the first sketch.',
+    es: 'Como especialista en accesibilidad y UX trabajo con equipos de diseño y desarrollo para que lo que publicamos funcione con teclado, lector de pantalla, magnificador o comandos de voz. Auditorías con WCAG 2.2, patrones y componentes accesibles, pruebas con tecnologías de apoyo y acompañar a los equipos para que la accesibilidad esté presente desde el primer boceto.',
+  },
+  stats: [
+    { n: '15+', label: { en: 'years designing and building for the web', es: 'años diseñando y desarrollando web' } },
+    { n: '30+', label: { en: 'brands, agencies and institutions', es: 'marcas, agencias e instituciones' } },
+    { n: 'AA', label: { en: 'WCAG 2.2 as my everyday baseline', es: 'WCAG 2.2 como mínimo, siempre' } },
+  ],
+
+  workLabel: { en: 'Selected work', es: 'Proyectos destacados' },
+  workTitle: { en: 'Brands, products and the part I played in them.', es: 'Marcas, productos y lo que hice en cada uno.' },
+  role: { en: 'Role', es: 'Rol' },
+  year: { en: 'Year', es: 'Año' },
+  stack: { en: 'Stack', es: 'Tecnología' },
+  challenge: { en: 'The challenge', es: 'El reto' },
+  whatIDid: { en: 'What I did', es: 'Qué hice' },
+  readCase: { en: 'Read the case', es: 'Leer el caso' },
+  closeCase: { en: 'Close the case', es: 'Cerrar el caso' },
+  visit: { en: 'Visit site', es: 'Ver sitio' },
+  opensNew: { en: '(opens in a new tab)', es: '(se abre en otra pestaña)' },
+
+  moreLabel: { en: 'More projects', es: 'Más proyectos' },
+
+  approachLabel: { en: 'Approach', es: 'Enfoque' },
+  approachTitle: { en: 'Good design is the one nobody gets left out of.', es: 'El buen diseño es el que no deja a nadie fuera.' },
+  principles: [
+    {
+      t: { en: 'Accessible from the first sketch', es: 'Accesible desde el primer boceto' },
+      d: {
+        en: 'Accessibility is cheaper and better as a design decision than as a fix at the end. I bring it into flows, wireframes and components from day one.',
+        es: 'La accesibilidad sale mejor y más barata como decisión de diseño que como parche al final. La meto desde los flujos, los wireframes y los componentes.',
+      },
+    },
+    {
+      t: { en: 'Semantic HTML first', es: 'Primero, HTML semántico' },
+      d: {
+        en: 'Native elements give keyboard support, focus and meaning for screen readers for free. ARIA only fills the gaps, never replaces them.',
+        es: 'Los elementos nativos ya traen soporte de teclado, foco y significado para lectores de pantalla. ARIA solo llena huecos, nunca los sustituye.',
+      },
+    },
+    {
+      t: { en: 'Motion with consent', es: 'Movimiento con permiso' },
+      d: {
+        en: 'Animation should guide, not distract. This site turns off parallax and movement when your system asks for reduced motion, and anything that moves on its own can be paused.',
+        es: 'La animación debe guiar, no distraer. Este sitio apaga el parallax y el movimiento si tu sistema pide reducirlo, y todo lo que se mueve solo se puede pausar.',
+      },
+    },
+    {
+      t: { en: 'Tested, not assumed', es: 'Probado, no supuesto' },
+      d: {
+        en: 'Keyboard only, NVDA, VoiceOver, 400% zoom and contrast checks before anything ships. Automated tools catch some issues; people catch the rest.',
+        es: 'Solo teclado, NVDA, VoiceOver, zoom al 400% y revisión de contraste antes de publicar. Las herramientas automáticas encuentran una parte; las personas, el resto.',
+      },
+    },
+  ],
+  siteFeaturesLabel: { en: 'Built into this site', es: 'Lo que tiene este sitio' },
+  siteFeatures: {
+    en: ['Skip link and landmarks', 'Visible keyboard focus', 'AA colour contrast', 'Reduced-motion support', 'Pausable marquee', 'Readable at 400% zoom'],
+    es: ['Enlace para saltar y regiones', 'Foco de teclado visible', 'Contraste AA', 'Respeta "reducir movimiento"', 'Carrusel con pausa', 'Legible con zoom al 400%'],
+  },
+
+  capLabel: { en: 'What I do', es: 'Qué hago' },
+  capabilities: [
+    {
+      t: { en: 'Accessibility', es: 'Accesibilidad' },
+      items: {
+        en: ['WCAG 2.2 audits', 'Remediation plans', 'Accessible components and ARIA patterns', 'Screen reader and keyboard testing', 'Training and guidance for teams'],
+        es: ['Auditorías WCAG 2.2', 'Planes de corrección', 'Componentes accesibles y patrones ARIA', 'Pruebas con lector de pantalla y teclado', 'Capacitación y guía para equipos'],
+      },
+    },
+    {
+      t: { en: 'UX / UI', es: 'UX / UI' },
+      items: {
+        en: ['User flows and wireframes', 'Prototyping', 'Interface design', 'Design systems', 'Digital art direction'],
+        es: ['Flujos y wireframes', 'Prototipos', 'Diseño de interfaces', 'Sistemas de diseño', 'Dirección de arte digital'],
+      },
+    },
+    {
+      t: { en: 'Front-end', es: 'Front-end' },
+      items: {
+        en: ['Semantic HTML and modern CSS', 'JavaScript and React', 'Responsive, mobile-first builds', 'HTML email', 'Performance'],
+        es: ['HTML semántico y CSS moderno', 'JavaScript y React', 'Sitios responsivos, mobile-first', 'Email en HTML', 'Rendimiento'],
+      },
+    },
+  ],
+
+  expLabel: { en: 'Experience', es: 'Experiencia' },
+  expTitle: { en: 'From 3D and video to accessibility.', es: 'Del 3D y el video a la accesibilidad.' },
+  eduLabel: { en: 'Education', es: 'Formación' },
+  education: [
+    { t: { en: 'BA in Advertising Design', es: 'Licenciatura en Diseño Publicitario' }, s: 'Instituto de Mercadotecnia y Publicidad' },
+    { t: { en: 'Audio Engineering', es: 'Ingeniería en Audio' }, s: 'G. Martell' },
+  ],
+  now: { en: 'Now', es: 'Hoy' },
+
+  contactLabel: { en: 'Contact', es: 'Contacto' },
+  contactTitle: { en: "Let's build something everyone can use.", es: 'Construyamos algo que todos puedan usar.' },
+  contactBody: {
+    en: "Tell me about your product, your team or your accessibility goals. I'll bring the coffee.",
+    es: 'Cuéntame de tu producto, tu equipo o tus metas de accesibilidad. El café lo pongo yo.',
+  },
+  resume: { en: 'Resume (PDF)', es: 'CV (PDF)' },
+  archive: { en: 'Portfolio archive 2008–2020 (PDF)', es: 'Portafolio 2008–2020 (PDF)' },
+
+  footer: {
+    en: 'Designed and built in Mexico City with React and Motion. Built to WCAG 2.2 AA: if something here doesn’t work for you, please tell me.',
+    es: 'Diseñado y desarrollado en la Ciudad de México con React y Motion. Hecho con WCAG 2.2 AA: si algo aquí no te funciona, por favor avísame.',
+  },
+  backTop: { en: 'Back to top', es: 'Volver arriba' },
+} satisfies Record<string, unknown>
+
+export const brands = [
+  'Thomson Reuters', 'Totalplay', 'Google', 'Waze', 'TikTok LIVE', "Wendy's", 'Banco de Alimentos de México',
+  'Internet NOX', 'CORPOGas', 'MUTEM', 'Vindow', 'Artifier', 'Manura',
+]
+
+export type Case = {
+  id: string
+  client: string
+  via?: T
+  summary: T
+  role: T
+  year: string
+  stack: string
+  img: string
+  alt: T
+  challenge: T
+  did: T
+  url?: string
+}
+
+export const cases: Case[] = [
+  {
+    id: 'totalplay',
+    client: 'Totalplay',
+    summary: {
+      en: 'Front-end for the online sales site of one of Mexico’s largest internet and TV providers.',
+      es: 'Front-end del sitio de venta en línea de uno de los proveedores de internet y TV más grandes de México.',
+    },
+    role: { en: 'Front-End Developer', es: 'Desarrollador front-end' },
+    year: '2020',
+    stack: 'HTML5 · CSS3 · jQuery · Bootstrap',
+    img: '/work/totalplay.webp',
+    alt: {
+      en: 'Three layered screens of the Totalplay website: the home page, the bundles page with Netflix and Amazon Prime packages, and the equipment section.',
+      es: 'Tres pantallas del sitio de Totalplay: la portada, la página de paquetes con Netflix y Amazon Prime y la sección de equipos.',
+    },
+    challenge: {
+      en: 'Totalplay wanted a complete renewal of its sales site: a new look, current technology and an experience designed so customers could sign up online from any device.',
+      es: 'Totalplay quería renovar por completo su sitio de ventas: imagen nueva, tecnología actual y una experiencia pensada para contratar en línea desde cualquier dispositivo.',
+    },
+    did: {
+      en: 'I built the user interface and moved the site to a responsive system: home page, bundles (Netflix, Amazon Prime, Internet + TV + Phone), seasonal campaigns like Buen Fin, and the equipment section.',
+      es: 'Desarrollé la interfaz y migré el sitio a un sistema responsivo: portada, paquetes (Netflix, Amazon Prime, Internet + TV + Telefonía), campañas de temporada como el Buen Fin y la sección de equipos.',
+    },
+    url: 'https://www.totalplay.com.mx/',
+  },
+  {
+    id: 'nox',
+    client: 'Internet NOX',
+    via: { en: 'Solucionika', es: 'Solucionika' },
+    summary: {
+      en: 'Sales site, customer dashboard and call-centre panel for the launch of a plug-and-play internet service.',
+      es: 'Sitio de venta, panel de clientes y panel de call center para el lanzamiento de un internet "plug & play".',
+    },
+    role: { en: 'Front-End Developer & UI Designer', es: 'Desarrollador front-end y diseñador UI' },
+    year: '2019–2020',
+    stack: 'HTML5 · CSS3 · jQuery · Materialize',
+    img: '/work/nox.webp',
+    alt: {
+      en: 'Two desktop screens showing the Internet NOX website: a colourful home page that reads “Internet plug & play” and the FAQ page.',
+      es: 'Dos pantallas con el sitio de Internet NOX: una portada colorida que dice “Internet plug & play” y la página de preguntas frecuentes.',
+    },
+    challenge: {
+      en: 'NOX launched with a simple promise: internet with no appointments, no technicians and no installation. It needed a site that sold it just as easily, on phones and desktops.',
+      es: 'NOX salió con una promesa sencilla: internet sin citas, sin técnicos y sin instalación. Necesitaba un sitio que lo vendiera igual de fácil, en celular y en computadora.',
+    },
+    did: {
+      en: 'I designed and built the interfaces for the sales site, the customer dashboard and the call-centre panel, and worked directly with the company’s partners to define the business rules: coverage, sign-up, plans and payments.',
+      es: 'Diseñé y desarrollé las interfaces del sitio de venta, del panel de clientes y del panel de call center, y trabajé con los socios de la empresa para definir las reglas de negocio: cobertura, contratación, planes y pagos.',
+    },
+  },
+  {
+    id: 'google',
+    client: 'Google & Waze',
+    via: { en: 'Tanque Group', es: 'Tanque Group' },
+    summary: {
+      en: 'HTML email invitations for Google and Waze events in Mexico and Colombia.',
+      es: 'Invitaciones por correo en HTML para eventos de Google y Waze en México y Colombia.',
+    },
+    role: { en: 'Email Developer', es: 'Desarrollador de email' },
+    year: '2019',
+    stack: 'HTML · CSS for email',
+    img: '/work/google-waze.webp',
+    alt: {
+      en: 'Several email invitations floating on a dark background: Google Fintech Summit, a Women Will workshop and a Waze “Move the city with us” invite.',
+      es: 'Varias invitaciones por correo sobre fondo oscuro: el Fintech Summit de Google, un taller Women Will y la invitación de Waze “Mueve la ciudad con nosotros”.',
+    },
+    challenge: {
+      en: 'Google needed invitations that looked flawless in every email client (Gmail, Outlook, mobile) and followed its brand to the letter.',
+      es: 'Google necesitaba invitaciones que se vieran impecables en cualquier cliente de correo (Gmail, Outlook, celular) y respetaran su marca al pie de la letra.',
+    },
+    did: {
+      en: 'I built the registration and reminder emails for events like Google Mexico’s Fintech Summit, the Women Will workshop at Google Colombia and the Waze Carpool launch (#movethecity).',
+      es: 'Desarrollé los correos de registro y recordatorio de eventos como el Fintech Summit de Google México, el taller Women Will en Google Colombia y el lanzamiento de Waze Carpool (#movethecity).',
+    },
+  },
+  {
+    id: 'copa-live',
+    client: 'TikTok LIVE · Copa LIVE',
+    summary: {
+      en: 'Email invitation in Spanish, English and Portuguese for TikTok LIVE’s creator event in Los Cabos.',
+      es: 'Invitación por correo en español, inglés y portugués para el evento de creadores de TikTok LIVE en Los Cabos.',
+    },
+    role: { en: 'Email Design & Development', es: 'Diseño y desarrollo de email' },
+    year: '2025',
+    stack: 'HTML · CSS for email',
+    img: '/work/copa-live.webp',
+    alt: {
+      en: 'The Copa LIVE 2025 invitation in three languages side by side: pink background, Copa LIVE logo and the figures 160 creators, 17 regions, 5 challenges, 1 winner.',
+      es: 'La invitación de Copa LIVE 2025 en tres idiomas lado a lado: fondo rosa, logo de Copa LIVE y las cifras 160 creadores, 17 regiones, 5 retos, 1 ganador.',
+    },
+    challenge: {
+      en: 'One invitation for 160 creators from 17 regions, in three languages, that had to work in every inbox and drive registrations.',
+      es: 'Una sola invitación para 160 creadores de 17 regiones, en tres idiomas, que funcionara en cualquier bandeja de entrada y llevara al registro.',
+    },
+    did: {
+      en: 'I produced the invitation in Spanish, English and Portuguese, keeping the event’s bold visual identity while making the schedule and the call to action easy to read.',
+      es: 'Produje la invitación en español, inglés y portugués, manteniendo la identidad visual del evento y haciendo fácil de leer el horario y el botón de registro.',
+    },
+  },
+  {
+    id: 'vindow',
+    client: 'Vindow',
+    via: { en: 'Hotel Connections · Miami', es: 'Hotel Connections · Miami' },
+    summary: {
+      en: 'A web app that lets airlines book hotel rooms for their crews anywhere in the world.',
+      es: 'Aplicación web para que las aerolíneas reserven hotel para sus tripulaciones en cualquier parte del mundo.',
+    },
+    role: { en: 'UI / UX Designer & Front-End Developer', es: 'Diseñador UI / UX y desarrollador front-end' },
+    year: '2016',
+    stack: 'HTML5 · CSS3 · jQuery · Razor .NET MVC',
+    img: '/work/vindow.webp',
+    alt: {
+      en: 'The Vindow dashboard: four coloured cards for active, not sent, finalized and inactive requests above a table of hotel requests with deadlines highlighted in red and yellow.',
+      es: 'El tablero de Vindow: cuatro tarjetas de color para solicitudes activas, no enviadas, finalizadas e inactivas sobre una tabla con fechas límite marcadas en rojo y amarillo.',
+    },
+    challenge: {
+      en: 'Airlines juggle hundreds of crew hotel requests with deadlines and rates to negotiate. They needed to see at a glance what was active, what was pending and what was about to expire.',
+      es: 'Las aerolíneas manejan cientos de solicitudes de hotel para sus tripulaciones, con fechas límite y tarifas por negociar. Necesitaban ver de un vistazo qué está activo, qué falta y qué está por vencer.',
+    },
+    did: {
+      en: 'I owned the experience end to end: art direction, UI, layout, the request dashboard and its animations. For Hotel Connections I also designed the D-Pax web app, its stationery and badges, and redesigned the corporate WordPress site.',
+      es: 'Me encargué de la experiencia completa: dirección de arte, interfaz, maquetado, el tablero de solicitudes y sus animaciones. Para Hotel Connections también diseñé la app D-Pax, su papelería y gafetes, y rediseñé su sitio corporativo en WordPress.',
+    },
+  },
+  {
+    id: 'bamx',
+    client: 'Banco de Alimentos de México',
+    via: { en: 'Cómplices', es: 'Cómplices' },
+    summary: {
+      en: 'Art direction, design and build of the website for Mexico’s food bank network, with online donations.',
+      es: 'Dirección de arte, diseño y desarrollo del sitio de la red de bancos de alimentos de México, con donativos en línea.',
+    },
+    role: { en: 'Art Director, Designer & Developer', es: 'Director de arte, diseñador y desarrollador' },
+    year: '2016',
+    stack: 'WordPress · jQuery · CSS3',
+    img: '/work/bamx.webp',
+    alt: {
+      en: 'Three pages of the BAMX website on a green background, with illustrated trees, a delivery truck and coloured bands for each section.',
+      es: 'Tres páginas del sitio de BAMX sobre fondo verde, con árboles ilustrados, un camión de reparto y franjas de color para cada sección.',
+    },
+    challenge: {
+      en: 'BAMX needed a site that made people want to help: friendly, clear about its impact and easy to donate from.',
+      es: 'BAMX necesitaba un sitio que invitara a ayudar: amable, claro sobre su impacto y con una forma fácil de donar.',
+    },
+    did: {
+      en: 'I led art direction, design and development: an illustrated, responsive WordPress site with jQuery animations, impact figures and an online donation flow. Built in 40 days.',
+      es: 'Estuve a cargo de la dirección de arte, el diseño y el desarrollo: un sitio en WordPress ilustrado y responsivo, con animaciones en jQuery, cifras de impacto y donativos en línea. Hecho en 40 días.',
+    },
+    url: 'https://bamx.org.mx/',
+  },
+  {
+    id: 'wendys',
+    client: "Wendy's México",
+    via: { en: 'Acorde México', es: 'Acorde México' },
+    summary: {
+      en: 'Animated website with product menus, promotions and a Google Maps store locator.',
+      es: 'Sitio animado con menús de productos, promociones y localizador de sucursales en Google Maps.',
+    },
+    role: { en: 'Web Developer & Animator', es: 'Desarrollador y animador web' },
+    year: '2013–2014',
+    stack: 'HTML5 · CSS3 · Hype · Google Maps API',
+    img: '/work/wendys.webp',
+    alt: {
+      en: 'Two pages of the Wendy’s Mexico site on a red background: a map of Mexico City with store locations and the promotions page with burgers.',
+      es: 'Dos páginas del sitio de Wendy’s México sobre fondo rojo: un mapa de la Ciudad de México con sucursales y la página de promociones con hamburguesas.',
+    },
+    challenge: {
+      en: 'Wendy’s wanted a simple interface with web animation and social media, where everything was one click away.',
+      es: 'Wendy’s quería una interfaz sencilla, con animación web y redes sociales, donde todo estuviera a un clic.',
+    },
+    did: {
+      en: 'Together with the brand’s creative team I built a single-view site with HTML5 animation for menus and promo sliders, plus a store locator on Google Maps. Built in 15 days.',
+      es: 'Junto con el equipo creativo de la marca construí un sitio de una sola vista con animación HTML5 en menús y promociones, y un localizador de sucursales en Google Maps. Hecho en 15 días.',
+    },
+  },
+  {
+    id: 'gov',
+    client: 'Intelligence platforms for government',
+    via: { en: 'Inteligencia Aplicada', es: 'Inteligencia Aplicada' },
+    summary: {
+      en: 'Interfaces for news-analysis and public-safety platforms used by the Federal Police and state governments.',
+      es: 'Interfaces para plataformas de análisis de noticias y seguridad pública de la Policía Federal y gobiernos estatales.',
+    },
+    role: { en: 'Creative Consultant & Digital Art Director', es: 'Consultor creativo y director de arte digital' },
+    year: '2015–2016',
+    stack: 'HTML5 · CSS3 · Bootstrap · AngularJS',
+    img: '/work/gov.webp',
+    alt: {
+      en: 'Two monitors on a desk showing a dark analysis interface: an inbox of news items on the left and an entity classifier on the right.',
+      es: 'Dos monitores en un escritorio con una interfaz oscura de análisis: una bandeja de noticias a la izquierda y un clasificador de entidades a la derecha.',
+    },
+    challenge: {
+      en: 'Analysts had to search, classify and relate huge amounts of news, social media and multimedia in real time, under pressure. Every second spent fighting the interface mattered.',
+      es: 'Los analistas tenían que buscar, clasificar y relacionar enormes cantidades de noticias, redes sociales y multimedia en tiempo real y bajo presión. Cada segundo peleando con la interfaz contaba.',
+    },
+    did: {
+      en: 'I designed and built the front-end of four apps: the “Sniffer” news analyser, the “Red Pública” entity classifier, the news log and a supervision dashboard with CCTV status, working with the dev team on AngularJS directives and Google Maps.',
+      es: 'Diseñé y maqueté el front-end de cuatro aplicaciones: el analizador de noticias “Sniffer”, el clasificador de entidades “Red Pública”, la bitácora informativa y un tablero de supervisión con estado de cámaras CCTV, junto con el equipo de desarrollo en AngularJS y Google Maps.',
+    },
+  },
+]
+// The Spanish client name for the government case
+export const govClientEs = 'Plataformas de inteligencia para gobierno'
+
+export type More = { name: string; desc: T; year: string; img: string }
+export const more: More[] = [
+  { name: 'MUTEM · Museo del Tequila y el Mezcal', desc: { en: 'From Flash to a responsive parallax site', es: 'De Flash a un sitio responsivo con parallax' }, year: '2014', img: '/work/mutem.webp' },
+  { name: 'CORPOGas', desc: { en: 'Responsive site with a gas-station locator and fuel prices', es: 'Sitio responsivo con localizador de gasolineras y precios' }, year: '2014', img: '/work/corpogas.webp' },
+  { name: 'Artifier · Toronto', desc: { en: 'UX/UI and development consulting for an art-events directory', es: 'Consultoría UX/UI y desarrollo para un directorio de eventos de arte' }, year: '2018', img: '/work/artifier.webp' },
+  { name: 'Manura · Sensorial Nails', desc: { en: 'Brand launch site with galleries and appointment booking', es: 'Sitio de lanzamiento con galerías y agenda de citas' }, year: '2017', img: '/work/manura.webp' },
+  { name: 'Contraste · Real Brand Experience', desc: { en: 'New website for a BTL agency (Renault, BP, Mazda)', es: 'Nuevo sitio para una agencia BTL (Renault, BP, Mazda)' }, year: '2018', img: '/work/contraste.webp' },
+  { name: 'barkk.dog', desc: { en: 'Product design for a pet-owner and vet app', es: 'Diseño de producto para una app de mascotas y veterinarios' }, year: '2019', img: '/work/barkk.webp' },
+  { name: 'CrewzIt', desc: { en: 'Brand book: logo, type, colour and stationery', es: 'Brandbook: logo, tipografía, color y papelería' }, year: '2018', img: '/work/crewzit.webp' },
+  { name: 'Grupo Acorde', desc: { en: 'Mobile app concept with branch geolocation', es: 'Propuesta de app móvil con geolocalización de sucursales' }, year: '2014', img: '/work/acorde.webp' },
+]
+
+export type Job = { years: string; company: string; role: T; note?: T }
+export const jobs: Job[] = [
+  { years: 'now', company: 'Thomson Reuters', role: { en: 'Accessibility & UX Specialist', es: 'Especialista en accesibilidad y UX' } },
+  { years: '2020', company: 'Totalplay', role: { en: 'Front-End Developer', es: 'Desarrollador front-end' } },
+  { years: '2019–2020', company: 'Solucionika · Internet NOX', role: { en: 'Front-End Developer & UI Designer', es: 'Desarrollador front-end y diseñador UI' } },
+  { years: '2019', company: 'Tanque Group', role: { en: 'Freelance Email Developer', es: 'Desarrollador de email freelance' }, note: { en: 'Google, Waze', es: 'Google, Waze' } },
+  { years: '2018', company: 'Artifier', role: { en: 'UX/UI & Development Consultant', es: 'Consultor de desarrollo y UX/UI' } },
+  { years: '2016', company: 'Hotel Connections', role: { en: 'Web Designer', es: 'Diseñador web' }, note: { en: 'Vindow, D-Pax', es: 'Vindow, D-Pax' } },
+  { years: '2015–2016', company: 'Inteligencia Aplicada', role: { en: 'Creative Consultant & Digital Art Director', es: 'Consultor creativo y director de arte digital' } },
+  { years: '2015', company: 'PagaTodo Holdings', role: { en: 'Senior Web Designer', es: 'Diseñador web senior' } },
+  { years: '2014', company: 'Konzept 2.0', role: { en: 'IT Executive', es: 'Ejecutivo de TI' }, note: { en: 'Silk, Lucha Libre AAA', es: 'Silk, Lucha Libre AAA' } },
+  { years: '2013–2014', company: 'Acorde México', role: { en: 'Senior Web Designer', es: 'Diseñador web senior' }, note: { en: "Wendy's, CORPOGas, MUTEM", es: "Wendy's, CORPOGas, MUTEM" } },
+  { years: '2010–2011', company: 'Inter-Active México', role: { en: '3D Designer', es: 'Diseñador 3D' }, note: { en: 'AR for Colgate and AMD', es: 'Realidad aumentada para Colgate y AMD' } },
+  { years: '2008–2013', company: 'Cayab Diseño', role: { en: 'Designer, 3D & Video', es: 'Diseñador, 3D y video' } },
+]
