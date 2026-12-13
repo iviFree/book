@@ -1,7 +1,7 @@
 export type Lang = 'en' | 'es'
 type T = Record<Lang, string>
 
-export const EMAIL = 'alonso@ivicodin.com.mx'
+export const EMAIL = 'alonso.antun@gmail.com'
 export const GITHUB = 'https://github.com/iviFree'
 
 export const ui = {
@@ -20,12 +20,12 @@ export const ui = {
 
   heroEyebrow: { en: 'Accessibility UX Engineer · Mexico City', es: 'Ingeniero de accesibilidad y UX · Ciudad de México' },
   heroTitle: {
-    en: 'I design and build web experiences that work for everyone.',
-    es: 'Diseño y construyo experiencias web que funcionan para todas las personas.',
+    en: 'I build digital products that feel like your brand and work for everyone.',
+    es: 'Construyo productos digitales que se sienten como tu marca y funcionan para todas las personas.',
   },
   heroBody: {
-    en: "Accessibility UX Engineer at Thomson Reuters. For more than 15 years I've turned ideas into fast, inclusive interfaces for brands like Totalplay, Google, TikTok LIVE and El Palacio de Hierro, and today AI is part of how I design and build every day.",
-    es: 'Ingeniero de accesibilidad y UX en Thomson Reuters. Desde hace más de 15 años convierto ideas en interfaces rápidas e incluyentes para marcas como Totalplay, Google, TikTok LIVE y El Palacio de Hierro, y hoy la IA es parte de cómo diseño y desarrollo todos los días.',
+    en: "Accessibility UX Engineer at Thomson Reuters, with a Master's in Software Development Management. For more than 15 years I've brought together brand research, UX/UI and engineering for Totalplay, Google, TikTok LIVE and El Palacio de Hierro, with AI built into how I work.",
+    es: 'Ingeniero de accesibilidad y UX en Thomson Reuters, con maestría en Dirección de Desarrollo de Software. Desde hace más de 15 años uno investigación de marca, UX/UI e ingeniería para Totalplay, Google, TikTok LIVE y El Palacio de Hierro, con la IA integrada a mi forma de trabajar.',
   },
   heroCtaWork: { en: 'See my work', es: 'Ver proyectos' },
   heroCtaContact: { en: "Let's talk", es: 'Hablemos' },
@@ -87,15 +87,14 @@ export const ui = {
 
   moreLabel: { en: 'More projects', es: 'Más proyectos' },
 
-  interludeLabel: { en: 'System principle', es: 'Principio del sistema' },
-  interludeTitle: {
-    en: 'Every line of code decides who gets in.',
-    es: 'Cada línea de código decide quién puede entrar.',
+  introLabel: { en: 'Alonso Antúnez · Portfolio 2026', es: 'Alonso Antúnez · Portafolio 2026' },
+  introTitle: { en: 'Where engineering meets brand.', es: 'Donde la ingeniería se encuentra con la marca.' },
+  introBody: {
+    en: 'Accessibility, UX and software development for products people trust.',
+    es: 'Accesibilidad, UX y desarrollo de software para productos en los que la gente confía.',
   },
-  interludeBody: {
-    en: 'So I write it for everyone: keyboard, screen reader, voice, zoom, and whatever comes next.',
-    es: 'Por eso la escribo para todas las personas: teclado, lector de pantalla, voz, zoom y lo que venga.',
-  },
+  scrollCue: { en: 'Scroll to enter', es: 'Desliza para entrar' },
+  skipIntro: { en: 'Skip intro', es: 'Saltar intro' },
 
   approachLabel: { en: 'Approach', es: 'Enfoque' },
   approachTitle: { en: 'Good design is the one nobody gets left out of.', es: 'El buen diseño es el que no deja a nadie fuera.' },
@@ -145,10 +144,10 @@ export const ui = {
       },
     },
     {
-      t: { en: 'UX / UI', es: 'UX / UI' },
+      t: { en: 'UX / UI & Brand', es: 'UX / UI y marca' },
       items: {
-        en: ['User flows and wireframes', 'Prototyping', 'Interface design', 'Design systems', 'Digital art direction'],
-        es: ['Flujos y wireframes', 'Prototipos', 'Diseño de interfaces', 'Sistemas de diseño', 'Dirección de arte digital'],
+        en: ['Brand research and corporate identity', 'User flows and wireframes', 'Prototyping', 'Interface design and design systems', 'Digital art direction'],
+        es: ['Investigación de marca e identidad corporativa', 'Flujos y wireframes', 'Prototipos', 'Diseño de interfaces y sistemas de diseño', 'Dirección de arte digital'],
       },
     },
     {
@@ -171,6 +170,7 @@ export const ui = {
   expTitle: { en: 'From 3D and video to accessibility.', es: 'Del 3D y el video a la accesibilidad.' },
   eduLabel: { en: 'Education', es: 'Formación' },
   education: [
+    { t: { en: "Master's in Software Development Management", es: 'Maestría en Dirección de Desarrollo de Software' }, s: '2026' },
     { t: { en: '6-month accessibility training program', es: 'Programa de formación en accesibilidad (6 meses)' }, s: 'Thomson Reuters' },
     { t: { en: 'BA in Advertising Design', es: 'Licenciatura en Diseño Publicitario' }, s: 'Instituto de Mercadotecnia y Publicidad' },
     { t: { en: 'Audio Engineering', es: 'Ingeniería en Audio' }, s: 'G. Martell' },
@@ -215,6 +215,27 @@ export type Case = {
 }
 
 export const cases: Case[] = [
+  {
+    id: 'quiniellon',
+    client: 'Quiniellón',
+    via: { en: 'Own product · In development', es: 'Producto propio · En desarrollo' },
+    summary: {
+      en: 'A Liga MX prediction app, built end to end: brand, business rules, UX/UI and development.',
+      es: 'Una app de quinielas de la Liga MX, hecha de punta a punta: marca, reglas de negocio, UX/UI y desarrollo.',
+    },
+    role: { en: 'Founder · Product, brand & engineering', es: 'Fundador · Producto, marca e ingeniería' },
+    year: '2026',
+    stack: 'Next.js · PWA · Encrypted data · AI-assisted development',
+    visual: { big: '1 X 2', label: { en: 'Liga MX predictions · installable web app', es: 'Quinielas de la Liga MX · app web instalable' } },
+    challenge: {
+      en: 'Friends’ football pools usually live in spreadsheets and group chats. The goal: a real product, with its own brand, clear rules and an experience people want to open every matchday.',
+      es: 'Las quinielas entre amigos suelen vivir en hojas de cálculo y grupos de chat. El objetivo: un producto de verdad, con marca propia, reglas claras y una experiencia que den ganas de abrir cada jornada.',
+    },
+    did: {
+      en: 'I’m doing all of it: brand research and corporate identity, the business rules and scoring system, the architecture, and the design and development of an installable web app with encrypted data.',
+      es: 'Lo estoy haciendo todo: investigación de marca e identidad corporativa, las reglas de negocio y el sistema de puntos, la arquitectura, y el diseño y desarrollo de una app web instalable con datos cifrados.',
+    },
+  },
   {
     id: 'copa-live',
     client: 'TikTok LIVE · Copa LIVE',
@@ -456,6 +477,7 @@ export const more: More[] = [
 export type Job = { years: string; company: string; role: T; note?: T }
 export const jobs: Job[] = [
   { years: '2022–now', company: 'Thomson Reuters', role: { en: 'Accessibility UX Engineer · Engineering', es: 'Ingeniero de accesibilidad y UX · Ingeniería' } },
+  { years: '2026', company: 'Quiniellón', role: { en: 'Own product: brand, business rules and development', es: 'Producto propio: marca, reglas de negocio y desarrollo' } },
   { years: '2025', company: 'Freelance', role: { en: 'Event access systems', es: 'Sistemas de acceso para eventos' }, note: { en: 'TikTok LIVE, El Palacio de Hierro', es: 'TikTok LIVE, El Palacio de Hierro' } },
   { years: '2020', company: 'Totalplay', role: { en: 'Front-End Developer', es: 'Desarrollador front-end' } },
   { years: '2019–2020', company: 'Solucionika · Internet NOX', role: { en: 'Front-End Developer & UI Designer', es: 'Desarrollador front-end y diseñador UI' } },

@@ -1,0 +1,109 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { motion, useReducedMotionConfig, useScroll, useTransform } from 'motion/react'
+import { useLang } from '../i18n'
+import { ui } from '../content'
+import CodeField from './CodeField'
+import Scramble from './Scramble'
+
+/**
+ * Opening scene. A pinned parallax intro (code field far, HUD rings middle, statement near).
+ * Scrolling down splits the statement with chromatic aberration and dissolves it into the site.
+ * Once the intro has scrolled fully out of view it is removed for the rest of the visit
+ * (the scroll position is compensated so nothing jumps). It comes back only on reload.
+ * Keyboard and screen reader users can skip it with the "Skip intro" button or the skip link.
+ */
+export default function Intro() {
+  const { t } = useLang()
+  const ref = useRef<HTMLElement>(null)
+  const reduce = useReducedMotionConfig()
+  const [gone, setGone] = useState(false)
+  const removedHeight = useRef(0)
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const p = scrollYProgress
+  const yFar = useTransform(p, [0, 1], reduce ? ['0%', '0%'] : ['0%', '-18%'])
+  const yMid = useTransform(p, [0, 1], reduce ? ['0%', '0%'] : ['0%', '-30%'])
+  const rotate = useTransform(p, [0, 1], reduce ? [0, 0] : [0, 50])
+  const scaleMid = useTransform(p, [0, 1], reduce ? [1, 1] : [1, 1.35])
+  const yNear = useTransform(p, [0, 1], reduce ? ['0%', '0%'] : ['0%', '-12%'])
+  const opacityNear = useTransform(p, [0.35, 0.85], reduce ? [1, 1] : [1, 0])
+  const scaleNear = useTransform(p, [0, 1], reduce ? [1, 1] : [1, 1.08])
+  const blur = useTransform(p, [0.4, 0.9], reduce ? ['blur(0px)', 'blur(0px)'] : ['blur(0px)', 'blur(6px)'])
+  // Chromatic aberration grows as you scroll: pink and cyan drift apart, a touch of blue below.
+  const split = useTransform(p, [0, 0.8], reduce ? [0, 0] : [0.6, 9])
+  const textShadow = useTransform(
+    split,
+    (d) => `${-d}px 0 rgba(255, 79, 216, 0.65), ${d}px 0 rgba(62, 242, 255, 0.65), 0 ${d * 0.4}px rgba(77, 124, 255, 0.35)`,
+  )
+  const cueOpacity = useTransform(p, [0, 0.15], [1, 0])
+
+  // Remove the intro once it has fully left the viewport, and keep the content where it was.
+  useEffect(() => {
+    if (gone) return
+    const check = () => {
+      const el = ref.current
+      if (!el) return
+      if (el.getBoundingClientRect().bottom <= 0) {
+        removedHeight.current = el.offsetHeight
+        setGone(true)
+      }
+    }
+    check()
+    window.addEventListener('scroll', check, { passive: true })
+    return () => window.removeEventListener('scroll', check)
+  }, [gone])
+
+  useLayoutEffect(() => {
+    if (gone && removedHeight.current) {
+      window.scrollTo({ top: Math.max(0, window.scrollY - removedHeight.current), behavior: 'instant' })
+      removedHeight.current = 0
+    }
+  }, [gone])
+
+  const skip = () => {
+    const main = document.getElementById('main')
+    main?.scrollIntoView({ behavior: 'instant' })
+    main?.focus({ preventScroll: true })
+  }
+
+  if (gone) return null
+
+  return (
+    <section ref={ref} className="interlude intro" aria-labelledby="intro-title">
+      <div className="interlude-sticky">
+        <motion.div className="interlude-far" style={{ y: yFar }}>
+          <CodeField className="code-field" />
+        </motion.div>
+
+        <motion.div className="interlude-mid" style={{ y: yMid, rotate, scale: scaleMid }} aria-hidden="true">
+          <svg viewBox="0 0 600 600" className="hud-rings">
+            <circle cx="300" cy="300" r="290" className="ring ring-1" />
+            <circle cx="300" cy="300" r="230" className="ring ring-2" />
+            <circle cx="300" cy="300" r="170" className="ring ring-3" />
+            <path d="M300 0 V40 M300 560 V600 M0 300 H40 M560 300 H600" className="ring-ticks" />
+          </svg>
+        </motion.div>
+
+        <motion.div className="interlude-near container" style={{ y: yNear, opacity: opacityNear, scale: scaleNear, filter: blur }}>
+          <p className="label">
+            <Scramble text={t(ui.introLabel)} />
+          </p>
+          <motion.p id="intro-title" className="interlude-title" style={{ textShadow }}>
+            {t(ui.introTitle)}
+          </motion.p>
+          <p className="lead">{t(ui.introBody)}</p>
+        </motion.div>
+
+        <motion.div className="intro-cue" style={{ opacity: cueOpacity }}>
+          <span className="intro-cue-text" aria-hidden="true">
+            {t(ui.scrollCue)}
+          </span>
+          <span className="intro-cue-line" aria-hidden="true" />
+        </motion.div>
+        <button type="button" className="intro-skip" onClick={skip}>
+          {t(ui.skipIntro)}
+        </button>
+      </div>
+    </section>
+  )
+}

@@ -33,7 +33,14 @@ const SNIPPETS = [
   'prefers-contrast: more',
 ]
 
-type Line = { text: string; y: number; hot: number }
+type RGB = [number, number, number]
+type Line = { text: string; y: number; hot: number; color?: RGB }
+
+// Cyan, blue, green, pink… and red, rarely.
+const HOT: RGB[] = [
+  [62, 242, 255], [62, 242, 255], [77, 124, 255], [61, 255, 168], [255, 79, 216], [255, 79, 216],
+  [62, 242, 255], [77, 124, 255], [61, 255, 168], [255, 59, 92],
+]
 type Col = { x: number; speed: number; alpha: number; size: number; lines: Line[]; gap: number }
 
 const pick = () => SNIPPETS[Math.floor(Math.random() * SNIPPETS.length)]
@@ -96,11 +103,22 @@ export default function CodeField({ className }: { className?: string }) {
         for (const l of c.lines) {
           l.y -= c.speed * dt
           if (l.hot > 0) l.hot = Math.max(0, l.hot - dt * 0.9)
-          if (dt > 0 && Math.random() < 0.0009) l.hot = 1
+          if (dt > 0 && Math.random() < 0.0009) {
+            l.hot = 1
+            l.color = HOT[Math.floor(Math.random() * HOT.length)]
+          }
           if (l.hot > 0) {
-            ctx.shadowColor = 'rgba(62, 242, 255, 0.9)'
+            const [r, g, b] = l.color ?? HOT[0]
+            const a = Math.min(1, c.alpha + 0.6 * l.hot)
+            // Chromatic ghosts: pink to the left, cyan to the right.
+            ctx.shadowBlur = 0
+            ctx.fillStyle = `rgba(255, 79, 216, ${0.35 * l.hot})`
+            ctx.fillText(l.text, c.x - 1.5, l.y)
+            ctx.fillStyle = `rgba(62, 242, 255, ${0.35 * l.hot})`
+            ctx.fillText(l.text, c.x + 1.5, l.y)
+            ctx.shadowColor = `rgba(${r}, ${g}, ${b}, 0.9)`
             ctx.shadowBlur = 12 * l.hot
-            ctx.fillStyle = `rgba(62, 242, 255, ${Math.min(1, c.alpha + 0.6 * l.hot)})`
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a})`
           } else {
             ctx.shadowBlur = 0
             ctx.fillStyle = `rgba(160, 220, 228, ${c.alpha})`

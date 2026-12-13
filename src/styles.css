@@ -1444,7 +1444,8 @@ body {
     animation: glitch-b 6s steps(1) infinite;
   }
   /* Chromatic jitter on the real headline: text-shadow only, never extra text. */
-  html[data-motion='on'] .glitch-shadow {
+  /* On each word (they carry their own fringe); text-shadow only, so the reveal transform is untouched. */
+  html[data-motion='on'] .glitch-shadow .word {
     animation: shadow-burst 9s steps(1) 1.6s infinite;
   }
   html[data-motion='on'] .glitch-hover:hover,
@@ -1776,5 +1777,240 @@ html[data-motion='off'] .marquee-toggle {
   .interlude-far,
   .interlude-mid {
     display: none;
+  }
+}
+
+/* =====================================================================
+   Palette v2: cyan, blue, green, pink (+ red, rarely) and elegant
+   chromatic aberration.
+   ===================================================================== */
+:root {
+  --cyan: #3ef2ff;
+  --blue: #4d7cff;
+  --green: #3dffa8;
+  --pink: #ff4fd8;
+  --red: #ff3b5c;
+  --accent: var(--cyan);
+  --accent-2: var(--pink);
+}
+
+.fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.progress {
+  background: linear-gradient(90deg, var(--cyan), var(--blue) 40%, var(--pink) 80%, var(--green));
+  box-shadow: 0 0 14px rgba(62, 242, 255, 0.6);
+}
+
+/* Fine, permanent chromatic fringe on large type: barely there, like a lens. */
+.hero-title .word,
+.display-xl,
+.display-lg,
+.case-title,
+.stat-n {
+  text-shadow:
+    -1px 0 rgba(255, 79, 216, 0.38),
+    1px 0 rgba(62, 242, 255, 0.38);
+}
+
+.display-md {
+  text-shadow:
+    -1px 0 rgba(77, 124, 255, 0.4),
+    1px 0 rgba(62, 242, 255, 0.35);
+}
+
+.interlude-title {
+  text-shadow:
+    -1px 0 rgba(255, 79, 216, 0.5),
+    1px 0 rgba(62, 242, 255, 0.5),
+    0 0 40px rgba(7, 8, 10, 0.9);
+}
+
+.glitch::after {
+  -webkit-text-stroke: 1px var(--pink);
+}
+
+/* Headline burst: cyan + blue. */
+@keyframes shadow-burst {
+  0%, 93%, 100% { text-shadow: -1px 0 rgba(255, 79, 216, 0.38), 1px 0 rgba(62, 242, 255, 0.38); }
+  94% { text-shadow: -5px 0 var(--blue), 5px 0 var(--cyan); }
+  95.5% { text-shadow: 4px 0 var(--blue), -4px 0 var(--cyan); }
+  97% { text-shadow: -2px 0 var(--pink), 2px 0 var(--cyan); }
+}
+
+/* Hover burst: cyan + green, with one red frame. */
+@keyframes shadow-burst-short {
+  0% { text-shadow: -3px 0 var(--green), 3px 0 var(--cyan); transform: translateX(2px); }
+  25% { text-shadow: 3px 0 var(--pink), -3px 0 var(--cyan); transform: translateX(-2px) skewX(-3deg); }
+  45% { text-shadow: -2px 0 var(--red), 2px 0 var(--blue); transform: none; }
+  70% { text-shadow: -1px 0 var(--green), 1px 0 var(--cyan); }
+  100% { text-shadow: -1px 0 rgba(255, 79, 216, 0.38), 1px 0 rgba(62, 242, 255, 0.38); }
+}
+
+/* Image hover: real RGB split (SVG filter) + slices, then it settles. */
+@keyframes slice {
+  0% { clip-path: inset(10% 0 70% 0); filter: url(#chroma) saturate(1.3); }
+  15% { clip-path: inset(55% 0 20% 0); filter: url(#chroma) hue-rotate(30deg); }
+  30% { clip-path: inset(0 0 0 0); filter: url(#chroma); }
+  45% { clip-path: inset(30% 0 45% 0); filter: url(#chroma) hue-rotate(-30deg); }
+  65% { clip-path: inset(0 0 0 0); filter: url(#chroma); }
+  100% { clip-path: inset(0 0 0 0); filter: none; }
+}
+
+.case:hover .hud-frame::after {
+  --c: var(--pink);
+}
+
+.btn-ghost:hover {
+  background: var(--pink);
+  border-color: var(--pink);
+  box-shadow: 0 0 24px rgba(255, 79, 216, 0.35);
+}
+
+.ring-1 {
+  stroke: var(--pink);
+}
+
+.ring-3 {
+  stroke: var(--blue);
+  stroke-opacity: 0.3;
+}
+
+.highlights > li:nth-child(2) {
+  border-top-color: var(--pink);
+}
+
+.highlights > li:nth-child(3) {
+  border-top-color: var(--green);
+}
+
+.caps-grid > div:nth-child(2) h4 {
+  border-bottom-color: var(--blue);
+}
+
+.caps-grid > div:nth-child(3) h4 {
+  border-bottom-color: var(--pink);
+}
+
+.caps-grid > div:nth-child(4) h4 {
+  border-bottom-color: var(--green);
+}
+
+/* ---------- Intro ---------- */
+.intro {
+  height: 200vh;
+}
+
+.intro .interlude-near {
+  will-change: transform, opacity, filter;
+}
+
+.intro-cue {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.5rem, 5vh, 3rem);
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  transform: translateX(-50%);
+}
+
+.intro-cue-text {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+}
+
+.intro-cue-line {
+  position: relative;
+  width: 1px;
+  height: 56px;
+  overflow: hidden;
+  background: rgba(62, 242, 255, 0.18);
+}
+
+.intro-cue-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 40%;
+  background: linear-gradient(var(--cyan), var(--pink));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] .intro-cue-line::after {
+    animation: cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+}
+
+@keyframes cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(250%);
+  }
+}
+
+/* Visible only when focused, like a skip link. */
+.intro-skip {
+  position: absolute;
+  right: var(--pad);
+  bottom: clamp(1.5rem, 5vh, 3rem);
+  z-index: 4;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--cyan);
+  border-radius: 2px;
+  background: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-skip:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mail-icon {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.35em;
+  vertical-align: -0.05em;
+  fill: none;
+  stroke: var(--cyan);
+  stroke-width: 1.5;
+}
+
+/* Calm zones so the intro text and the scroll cue never fight the code field. */
+.intro-cue {
+  padding: 1.25rem 2.5rem 0;
+}
+
+.intro-cue::before {
+  content: '';
+  position: absolute;
+  inset: -40% -80% -60%;
+  z-index: -1;
+  background: radial-gradient(50% 50% at 50% 60%, rgba(7, 8, 10, 0.95), transparent 75%);
+}
+
+@media (max-width: 760px) {
+  .interlude-sticky::after {
+    background: radial-gradient(110% 42% at 50% 50%, rgba(7, 8, 10, 0.95), rgba(7, 8, 10, 0.6) 60%, transparent 90%);
   }
 }

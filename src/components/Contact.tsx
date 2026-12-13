@@ -1,12 +1,12 @@
 import { useRef } from 'react'
 import { motion, useReducedMotionConfig, useScroll, useTransform } from 'motion/react'
 import { useLang } from '../i18n'
-import { EMAIL, GITHUB, ui } from '../content'
+import { EMAIL, ui } from '../content'
 import Reveal from './Reveal'
 import Scramble from './Scramble'
 
 export default function Contact() {
-  const { t, lang } = useLang()
+  const { t } = useLang()
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotionConfig()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] })
@@ -29,31 +29,13 @@ export default function Contact() {
           </Reveal>
           <Reveal delay={0.15}>
             <a className="email-link glitch-hover" href={`mailto:${EMAIL}`}>
+              <svg className="mail-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2.5" y="5" width="19" height="14" rx="1" />
+                <path d="M3 6l9 7 9-7" />
+              </svg>
               {EMAIL}
               <span aria-hidden="true"> →</span>
             </a>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <ul className="contact-links">
-              <li>
-                <a className="text-link" href={GITHUB} target="_blank" rel="noreferrer">
-                  GitHub<span className="sr-only"> {t(ui.opensNew)}</span>
-                  <span aria-hidden="true"> ↗</span>
-                </a>
-              </li>
-              <li>
-                <a className="text-link" href={lang === 'es' ? '/docs/cv-es.pdf' : '/docs/cv-en.pdf'} target="_blank" rel="noreferrer">
-                  {t(ui.resume)}<span className="sr-only"> {t(ui.opensNew)}</span>
-                  <span aria-hidden="true"> ↗</span>
-                </a>
-              </li>
-              <li>
-                <a className="text-link" href={lang === 'es' ? '/docs/portfolio-es.pdf' : '/docs/portfolio-en.pdf'} target="_blank" rel="noreferrer">
-                  {t(ui.archive)}<span className="sr-only"> {t(ui.opensNew)}</span>
-                  <span aria-hidden="true"> ↗</span>
-                </a>
-              </li>
-            </ul>
           </Reveal>
         </motion.div>
       </section>
