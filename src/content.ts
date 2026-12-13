@@ -87,6 +87,16 @@ export const ui = {
 
   moreLabel: { en: 'More projects', es: 'Más proyectos' },
 
+  interludeLabel: { en: 'System principle', es: 'Principio del sistema' },
+  interludeTitle: {
+    en: 'Every line of code decides who gets in.',
+    es: 'Cada línea de código decide quién puede entrar.',
+  },
+  interludeBody: {
+    en: 'So I write it for everyone: keyboard, screen reader, voice, zoom, and whatever comes next.',
+    es: 'Por eso la escribo para todas las personas: teclado, lector de pantalla, voz, zoom y lo que venga.',
+  },
+
   approachLabel: { en: 'Approach', es: 'Enfoque' },
   approachTitle: { en: 'Good design is the one nobody gets left out of.', es: 'El buen diseño es el que no deja a nadie fuera.' },
   principles: [

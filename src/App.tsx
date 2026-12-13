@@ -8,6 +8,7 @@ import Marquee from './components/Marquee'
 import Now from './components/Now'
 import Work from './components/Work'
 import MoreWork from './components/MoreWork'
+import Interlude from './components/Interlude'
 import Approach from './components/Approach'
 import Experience from './components/Experience'
 import Contact from './components/Contact'
@@ -33,6 +34,7 @@ function Page() {
         <Now />
         <Work />
         <MoreWork />
+        <Interlude />
         <Approach />
         <Experience />
         <Contact />
