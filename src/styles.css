@@ -2014,3 +2014,61 @@ html[data-motion='off'] .marquee-toggle {
     background: radial-gradient(110% 42% at 50% 50%, rgba(7, 8, 10, 0.95), rgba(7, 8, 10, 0.6) 60%, transparent 90%);
   }
 }
+
+/* ---------- Approach: scroll-linked background ---------- */
+.approach {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--ink-2);
+  border-block: 1px solid var(--line-on-ink);
+}
+
+.approach > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.approach-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.approach-grid {
+  position: absolute;
+  inset: -12% 0;
+  background-image:
+    linear-gradient(var(--line-on-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-on-ink) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 15%, #000 85%, transparent);
+}
+
+.approach-glow {
+  position: absolute;
+  width: min(70vw, 900px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(40px);
+}
+
+.glow-a {
+  top: 0;
+  left: -15%;
+  background: radial-gradient(closest-side, rgba(62, 242, 255, 0.1), transparent);
+}
+
+.glow-b {
+  bottom: 0;
+  right: -15%;
+  background: radial-gradient(closest-side, rgba(255, 79, 216, 0.08), transparent);
+}
+
+@media (forced-colors: active) {
+  .approach-bg {
+    display: none;
+  }
+}

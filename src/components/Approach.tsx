@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { motion, useReducedMotionConfig, useScroll, useTransform } from 'motion/react'
 import { useLang } from '../i18n'
 import { ui } from '../content'
 import Reveal from './Reveal'
@@ -5,8 +7,23 @@ import Scramble from './Scramble'
 
 export default function Approach() {
   const { t, lang } = useLang()
+  const ref = useRef<HTMLElement>(null)
+  const reduce = useReducedMotionConfig()
+  // Scroll-linked background: the grid drifts against the scroll, two soft glows travel at other speeds.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] })
+  const gridY = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-6%', '6%'])
+  const glowAY = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-25%', '35%'])
+  const glowAX = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-10%', '12%'])
+  const glowBY = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['30%', '-30%'])
+  const glowBX = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['8%', '-10%'])
+
   return (
-    <section id="approach" className="section approach grid-bg" aria-labelledby="approach-title" tabIndex={-1}>
+    <section ref={ref} id="approach" className="section approach" aria-labelledby="approach-title" tabIndex={-1}>
+      <div className="approach-bg" aria-hidden="true">
+        <motion.div className="approach-grid" style={{ y: gridY }} />
+        <motion.div className="approach-glow glow-a" style={{ x: glowAX, y: glowAY }} />
+        <motion.div className="approach-glow glow-b" style={{ x: glowBX, y: glowBY }} />
+      </div>
       <div className="container">
         <Reveal>
           <p className="label"><Scramble text={t(ui.approachLabel)} /></p>
