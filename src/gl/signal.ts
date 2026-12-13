@@ -168,10 +168,16 @@ export class Signal {
     return p
   }
 
+  // The canvas must match the *visible* viewport exactly. On phones 100vh is taller than the
+  // screen while the address bar shows, which stretched the drawing and pushed images off their frames.
   private resize = () => {
+    const w = window.innerWidth
+    const h = window.innerHeight
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.5)
-    this.canvas.width = Math.round(window.innerWidth * this.dpr)
-    this.canvas.height = Math.round(window.innerHeight * this.dpr)
+    this.canvas.style.width = `${w}px`
+    this.canvas.style.height = `${h}px`
+    this.canvas.width = Math.round(w * this.dpr)
+    this.canvas.height = Math.round(h * this.dpr)
   }
 
   private onPointer = (e: PointerEvent) => {
@@ -237,6 +243,7 @@ export class Signal {
 
     const vw = window.innerWidth
     const vh = window.innerHeight
+    if (Math.round(vh * this.dpr) !== this.canvas.height || Math.round(vw * this.dpr) !== this.canvas.width) this.resize()
     gl.viewport(0, 0, this.canvas.width, this.canvas.height)
     gl.scissor(0, 0, this.canvas.width, this.canvas.height)
     gl.clearColor(0, 0, 0, 0)
