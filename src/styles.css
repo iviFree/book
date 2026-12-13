@@ -494,6 +494,21 @@ section:focus {
   }
 }
 
+/* Tall, narrow screens (phones, portrait tablets): don't stretch the hero to the full screen height,
+   which left a big empty gap. The content sits right under the giant background word instead. */
+@media (orientation: portrait) and (max-width: 1100px) {
+  .hero {
+    min-height: auto;
+    align-items: flex-start;
+    padding-top: calc(var(--header-h) + 30vw);
+    padding-bottom: clamp(3.5rem, 10vw, 6rem);
+  }
+  .hero-big {
+    top: calc(var(--header-h) + 0.5rem);
+    font-size: 30vw;
+  }
+}
+
 /* ============ Marquee ============ */
 .marquee-section {
   padding-block: clamp(3rem, 8vw, 6rem);
