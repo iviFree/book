@@ -3,10 +3,12 @@ import { motion, useReducedMotionConfig, useScroll, useTransform } from 'motion/
 import { useLang } from '../i18n'
 import { ui } from '../content'
 import CodeField from './CodeField'
+import GlitchHud from './GlitchHud'
 import Scramble from './Scramble'
 
 /**
- * Opening scene. A pinned parallax intro (code field far, HUD rings middle, statement near).
+ * Opening scene. A pinned parallax intro: a code field far away, a HUD of reticles and glyphs,
+ * a falling code curtain closer to the viewer, and the statement nearest.
  * Scrolling down splits the statement with chromatic aberration and dissolves it into the site.
  * Once the intro has scrolled fully out of view it is removed for the rest of the visit
  * (the scroll position is compensated so nothing jumps). It comes back only on reload.
@@ -22,9 +24,9 @@ export default function Intro() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
   const p = scrollYProgress
   const yFar = useTransform(p, [0, 1], reduce ? ['0%', '0%'] : ['0%', '-18%'])
-  const yMid = useTransform(p, [0, 1], reduce ? ['0%', '0%'] : ['0%', '-30%'])
-  const rotate = useTransform(p, [0, 1], reduce ? [0, 0] : [0, 50])
-  const scaleMid = useTransform(p, [0, 1], reduce ? [1, 1] : [1, 1.35])
+  const yHud = useTransform(p, [0, 1], reduce ? ['0%', '0%'] : ['0%', '-10%'])
+  const scaleHud = useTransform(p, [0, 1], reduce ? [1, 1] : [1, 1.12])
+  const yCurtain = useTransform(p, [0, 1], reduce ? ['0%', '0%'] : ['0%', '-34%'])
   const yNear = useTransform(p, [0, 1], reduce ? ['0%', '0%'] : ['0%', '-12%'])
   const opacityNear = useTransform(p, [0.35, 0.85], reduce ? [1, 1] : [1, 0])
   const scaleNear = useTransform(p, [0, 1], reduce ? [1, 1] : [1, 1.08])
@@ -75,13 +77,20 @@ export default function Intro() {
           <CodeField className="code-field" />
         </motion.div>
 
-        <motion.div className="interlude-mid" style={{ y: yMid, rotate, scale: scaleMid }} aria-hidden="true">
-          <svg viewBox="0 0 600 600" className="hud-rings">
-            <circle cx="300" cy="300" r="290" className="ring ring-1" />
-            <circle cx="300" cy="300" r="230" className="ring ring-2" />
-            <circle cx="300" cy="300" r="170" className="ring ring-3" />
-            <path d="M300 0 V40 M300 560 V600 M0 300 H40 M560 300 H600" className="ring-ticks" />
-          </svg>
+        <motion.div className="interlude-hud" style={{ y: yHud, scale: scaleHud }}>
+          <GlitchHud />
+        </motion.div>
+
+        <motion.div className="interlude-curtain" style={{ y: yCurtain }}>
+          <CodeField
+            className="code-field"
+            direction={1}
+            size={15}
+            columnWidth={420}
+            intensity={0.42}
+            hotRate={0.05}
+            pulseRate={0.07}
+          />
         </motion.div>
 
         <motion.div className="interlude-near container" style={{ y: yNear, opacity: opacityNear, scale: scaleNear, filter: blur }}>

@@ -1643,10 +1643,21 @@ html[data-motion='off'] .marquee-toggle {
 }
 
 .interlude-far,
-.interlude-mid {
+.interlude-hud,
+.interlude-curtain {
   position: absolute;
   inset: -15% 0;
   pointer-events: none;
+}
+
+.interlude-hud {
+  inset: 0;
+}
+
+/* The near curtain falls in front of the HUD; it fades at the top and bottom like a veil. */
+.interlude-curtain {
+  mask-image: linear-gradient(to bottom, transparent 8%, #000 30%, #000 70%, transparent 92%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 8%, #000 30%, #000 70%, transparent 92%);
 }
 
 .interlude-far {
@@ -1660,64 +1671,13 @@ html[data-motion='off'] .marquee-toggle {
   height: 100%;
 }
 
-.interlude-mid {
-  display: grid;
-  place-items: center;
-}
-
-.hud-rings {
-  width: min(90vmin, 760px);
-  height: auto;
-  overflow: visible;
-}
-
-.ring {
-  fill: none;
-  stroke: var(--accent);
-  vector-effect: non-scaling-stroke;
-}
-
-.ring-1 {
-  stroke-opacity: 0.18;
-  stroke-dasharray: 2 10;
-}
-
-.ring-2 {
-  stroke-opacity: 0.28;
-  stroke-dasharray: 140 40 6 40;
-}
-
-.ring-3 {
-  stroke-opacity: 0.14;
-}
-
-.ring-ticks {
-  stroke: var(--accent);
-  stroke-opacity: 0.5;
-  vector-effect: non-scaling-stroke;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  html[data-motion='on'] .ring-2 {
-    transform-origin: 300px 300px;
-    animation: spin 60s linear infinite;
-  }
-  html[data-motion='on'] .ring-1 {
-    transform-origin: 300px 300px;
-    animation: spin 90s linear infinite reverse;
-  }
   /* Slow drifting grids in the background. */
   html[data-motion='on'] .hero::before {
     animation: grid-drift 24s linear infinite;
   }
   html[data-motion='on'] .grid-bg {
     animation: grid-drift-lg 40s linear infinite;
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -1775,7 +1735,8 @@ html[data-motion='off'] .marquee-toggle {
 
 @media (forced-colors: active) {
   .interlude-far,
-  .interlude-mid {
+  .interlude-hud,
+  .interlude-curtain {
     display: none;
   }
 }
@@ -1871,15 +1832,6 @@ html[data-motion='off'] .marquee-toggle {
   box-shadow: 0 0 24px rgba(255, 79, 216, 0.35);
 }
 
-.ring-1 {
-  stroke: var(--pink);
-}
-
-.ring-3 {
-  stroke: var(--blue);
-  stroke-opacity: 0.3;
-}
-
 .highlights > li:nth-child(2) {
   border-top-color: var(--pink);
 }
@@ -1921,6 +1873,7 @@ html[data-motion='off'] .marquee-toggle {
 }
 
 .intro-cue-text {
+  white-space: nowrap;
   font-family: var(--mono);
   font-size: 0.6875rem;
   letter-spacing: 0.2em;
@@ -2071,4 +2024,205 @@ html[data-motion='off'] .marquee-toggle {
   .approach-bg {
     display: none;
   }
+}
+
+/* ---------- Intro HUD: reticles, rulers, glyphs, glitch blocks ---------- */
+.ghud {
+  position: absolute;
+  inset: 0;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Two reticles: a fine dot grid and a wide grid with crosshair nodes, fading out at the edges. */
+.ghud-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M80 74V86M74 80H86' stroke='%233ef2ff' stroke-opacity='.35' fill='none'/%3E%3C/svg%3E"),
+    linear-gradient(rgba(62, 242, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(62, 242, 255, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(160, 220, 228, 0.16) 1px, transparent 1.4px);
+  background-size: 160px 160px, 160px 160px, 160px 160px, 20px 20px;
+  background-position: center;
+  mask-image: radial-gradient(80% 75% at 50% 50%, #000 30%, transparent 85%);
+  -webkit-mask-image: radial-gradient(80% 75% at 50% 50%, #000 30%, transparent 85%);
+}
+
+.ghud-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid rgba(62, 242, 255, 0.55);
+}
+
+.ghud-corner.tl { top: calc(var(--header-h, 4.5rem) + 1rem); left: 3vw; border-top-width: 1px; border-left-width: 1px; }
+.ghud-corner.tr { top: calc(var(--header-h, 4.5rem) + 1rem); right: 3vw; border-top-width: 1px; border-right-width: 1px; }
+.ghud-corner.bl { bottom: 3vh; left: 3vw; border-bottom-width: 1px; border-left-width: 1px; }
+.ghud-corner.br { bottom: 3vh; right: 3vw; border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Measuring ruler on the left edge. */
+.ghud-ruler {
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  left: 3vw;
+  width: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-left: 12px;
+  color: rgba(160, 220, 228, 0.45);
+  background:
+    repeating-linear-gradient(to bottom, rgba(62, 242, 255, 0.45) 0 1px, transparent 1px 12px) left / 6px 100% no-repeat,
+    repeating-linear-gradient(to bottom, rgba(62, 242, 255, 0.6) 0 1px, transparent 1px 60px) left / 10px 100% no-repeat;
+}
+
+.ghud-ruler span {
+  line-height: 1;
+}
+
+/* Hex readout on the right edge; one line at a time flickers to life. */
+.ghud-readout {
+  position: absolute;
+  top: 30%;
+  right: 3vw;
+  display: grid;
+  gap: 0.6rem;
+  text-align: right;
+  color: rgba(160, 220, 228, 0.4);
+}
+
+.ghud-readout li:nth-child(3) { color: rgba(255, 79, 216, 0.6); }
+.ghud-readout li:nth-child(4) { color: rgba(61, 255, 168, 0.55); }
+
+.ghud-tag {
+  position: absolute;
+  margin: 0;
+  color: rgba(160, 220, 228, 0.5);
+}
+
+.ghud-tag.tag-a { left: calc(3vw + 34px); top: calc(var(--header-h, 4.5rem) + 1.1rem); }
+.ghud-tag.tag-b { right: calc(3vw + 34px); bottom: calc(3vh + 0.1rem); display: flex; align-items: center; gap: 0.5em; }
+
+.ghud-blink {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.9em;
+  background: var(--pink);
+}
+
+.ghud-plus {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+  opacity: 0.45;
+}
+
+.ghud-glyph {
+  position: absolute;
+  opacity: 0.5;
+}
+
+.ghud-glyph svg {
+  display: block;
+  width: 18px;
+  height: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  overflow: visible;
+}
+
+.ghud-glyph.g-chev svg,
+.ghud-glyph.g-bars svg {
+  width: 40px;
+}
+
+/* Thin bars of colour that appear for a split second, now and then. */
+.ghud-block {
+  position: absolute;
+  width: 46px;
+  height: 3px;
+  background: currentColor;
+  box-shadow: -3px 0 rgba(255, 79, 216, 0.6), 3px 0 rgba(62, 242, 255, 0.6);
+  opacity: 0;
+}
+
+/* A faint scan line that sweeps the screen from top to bottom. */
+.ghud-scan {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(62, 242, 255, 0.35) 20%, rgba(255, 79, 216, 0.3) 80%, transparent);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] .ghud-plus { animation: ghud-twinkle 6s steps(1) infinite; }
+  html[data-motion='on'] .ghud-glyph { animation: ghud-glyph 8s steps(1) infinite; }
+  html[data-motion='on'] .ghud-block { animation: ghud-block 9s steps(1) infinite; }
+  html[data-motion='on'] .ghud-readout li { animation: ghud-read 7.8s steps(1) infinite; }
+  html[data-motion='on'] .ghud-blink { animation: ghud-cursor 1.6s steps(1) infinite; }
+  html[data-motion='on'] .ghud-scan { animation: ghud-scan 9s linear infinite; }
+  html[data-motion='on'] .ghud-grid { animation: ghud-grid 30s linear infinite; }
+}
+
+@keyframes ghud-twinkle {
+  0%, 100% { opacity: 0.45; }
+  46% { opacity: 0.9; }
+  50% { opacity: 0.2; }
+}
+
+@keyframes ghud-glyph {
+  0%, 100% { opacity: 0.5; transform: none; filter: none; }
+  70% { opacity: 0.9; transform: translateX(3px); filter: drop-shadow(-2px 0 rgba(255, 79, 216, 0.8)) drop-shadow(2px 0 rgba(62, 242, 255, 0.8)); }
+  72% { opacity: 0.25; transform: translateX(-2px); filter: none; }
+  75% { opacity: 0.5; transform: none; }
+}
+
+@keyframes ghud-block {
+  0%, 100% { opacity: 0; transform: none; }
+  60% { opacity: 0.85; transform: scaleX(1); }
+  62% { opacity: 0.6; transform: translateX(14px) scaleX(0.4); }
+  64% { opacity: 0; }
+}
+
+@keyframes ghud-read {
+  0%, 100% { opacity: 1; }
+  10% { opacity: 0.25; }
+  12% { opacity: 1; }
+}
+
+@keyframes ghud-cursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes ghud-scan {
+  0% { transform: translateY(0); opacity: 0; }
+  8% { opacity: 1; }
+  60% { transform: translateY(100vh); opacity: 0.6; }
+  61%, 100% { transform: translateY(100vh); opacity: 0; }
+}
+
+@keyframes ghud-grid {
+  to { background-position: center calc(50% + 160px), center calc(50% + 160px), center calc(50% + 160px), center calc(50% + 20px); }
+}
+
+@media (max-width: 760px) {
+  .ghud-readout,
+  .ghud-ruler span,
+  .ghud-tag.tag-b {
+    display: none;
+  }
+  .ghud-ruler { top: 30%; bottom: 30%; }
+  .ghud-grid { background-size: 120px 120px, 120px 120px, 120px 120px, 18px 18px; }
 }

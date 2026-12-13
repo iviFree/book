@@ -170,7 +170,7 @@ export const ui = {
   expTitle: { en: 'From 3D and video to accessibility.', es: 'Del 3D y el video a la accesibilidad.' },
   eduLabel: { en: 'Education', es: 'Formación' },
   education: [
-    { t: { en: "Master's in Software Development Management", es: 'Maestría en Dirección de Desarrollo de Software' }, s: '2026' },
+    { t: { en: "Master's in Software Development Management", es: 'Maestría en Dirección de Desarrollo de Software' }, s: 'Instituto de Estudios Universitarios (IEU) · 2026' },
     { t: { en: '6-month accessibility training program', es: 'Programa de formación en accesibilidad (6 meses)' }, s: 'Thomson Reuters' },
     { t: { en: 'BA in Advertising Design', es: 'Licenciatura en Diseño Publicitario' }, s: 'Instituto de Mercadotecnia y Publicidad' },
     { t: { en: 'Audio Engineering', es: 'Ingeniería en Audio' }, s: 'G. Martell' },
