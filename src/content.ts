@@ -273,9 +273,9 @@ export const cases: Case[] = [
       en: 'Access and check-in system for the anniversary celebration of El Palacio de Hierro Polanco, with 1,500 to 2,000 guests.',
       es: 'Sistema de acceso y registro para la celebración de aniversario de El Palacio de Hierro Polanco, con 1,500 a 2,000 invitados.',
     },
-    role: { en: 'Access system & entry logic', es: 'Sistema de acceso y lógica de entrada' },
+    role: { en: 'All web development: access system, email and entry logic', es: 'Todo el desarrollo web: sistema de acceso, correo y lógica de entrada' },
     year: '2025',
-    stack: 'Next.js · Supabase · Single-use access codes · AI-assisted development',
+    stack: 'Next.js · Supabase · HTML email · Single-use access codes · AI-assisted development',
     img: '/work/palacio.webp',
     alt: {
       en: 'Two screens of the entry system over a black and white photo of El Palacio de Hierro Polanco: the staff sign-in, and a code check showing "Access granted" with the guest’s name, email, time of entry and invitation type (sample data).',
@@ -286,8 +286,8 @@ export const cases: Case[] = [
       es: 'Un evento cuatro veces más grande que Copa LIVE, con requerimientos especiales de varias de las personas y equipos involucrados, y sin margen para que se hiciera un cuello de botella en la entrada.',
     },
     did: {
-      en: 'I built the system and the entry logic: door staff sign in, type the guest’s code and instantly see who they are, whether the invitation is single or double, and if the code was already used. Each code works only once, with attempt limits and a strict security policy.',
-      es: 'Hice el sistema y la lógica de entrada: el personal inicia sesión, escribe el código del invitado y ve al instante quién es, si su invitación es sencilla o doble y si el código ya se usó. Cada código sirve una sola vez, con límite de intentos y una política de seguridad estricta.',
+      en: 'I did all the web development: the personal access codes, the email that delivered them to each guest, and the entry logic at the door. Staff sign in, type the guest’s code and instantly see who they are, whether the invitation is single or double, and if the code was already used. Each code works only once, with attempt limits and a strict security policy.',
+      es: 'Hice todo el desarrollo web: los códigos de acceso personales, el correo con el que le llegaban a cada invitado y la lógica de entrada. El personal inicia sesión, escribe el código del invitado y ve al instante quién es, si su invitación es sencilla o doble y si el código ya se usó. Cada código sirve una sola vez, con límite de intentos y una política de seguridad estricta.',
     },
   },
   {
