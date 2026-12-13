@@ -17,14 +17,14 @@ export const ui = {
   langShort: { en: 'ES', es: 'EN' },
   home: { en: 'Alonso Antúnez, home', es: 'Alonso Antúnez, inicio' },
 
-  heroEyebrow: { en: 'Accessibility & UX Engineer · Mexico City', es: 'Accesibilidad y UX · Ciudad de México' },
+  heroEyebrow: { en: 'Accessibility UX Engineer · Mexico City', es: 'Ingeniero de accesibilidad y UX · Ciudad de México' },
   heroTitle: {
     en: 'I design and build web experiences that work for everyone.',
     es: 'Diseño y construyo experiencias web que funcionan para todas las personas.',
   },
   heroBody: {
-    en: "Accessibility and UX specialist at Thomson Reuters. For more than 15 years I've turned ideas into fast, inclusive interfaces for brands like Totalplay, Google, Wendy's and TikTok LIVE.",
-    es: 'Especialista en accesibilidad y UX en Thomson Reuters. Desde hace más de 15 años convierto ideas en interfaces rápidas e incluyentes para marcas como Totalplay, Google, Wendy’s y TikTok LIVE.',
+    en: "Accessibility UX Engineer at Thomson Reuters. For more than 15 years I've turned ideas into fast, inclusive interfaces for brands like Totalplay, Google, Wendy's and TikTok LIVE.",
+    es: 'Ingeniero de accesibilidad y UX en Thomson Reuters. Desde hace más de 15 años convierto ideas en interfaces rápidas e incluyentes para marcas como Totalplay, Google, Wendy’s y TikTok LIVE.',
   },
   heroCtaWork: { en: 'See my work', es: 'Ver proyectos' },
   heroCtaContact: { en: "Let's talk", es: 'Hablemos' },
@@ -36,13 +36,36 @@ export const ui = {
 
   nowLabel: { en: 'Now', es: 'Hoy' },
   nowTitle: {
-    en: 'Making products usable by everyone at Thomson Reuters.',
-    es: 'Hago que los productos de Thomson Reuters los pueda usar cualquier persona.',
+    en: 'Making Thomson Reuters products work for everyone.',
+    es: 'Hago que los productos de Thomson Reuters funcionen para todas las personas.',
   },
   nowBody: {
-    en: 'As an Accessibility & UX Specialist I work with designers and engineers so that what we ship works with a keyboard, a screen reader, a magnifier or a voice command. Audits against WCAG 2.2, accessible patterns and components, testing with assistive technology, and helping teams build accessibility into their process from the first sketch.',
-    es: 'Como especialista en accesibilidad y UX trabajo con equipos de diseño y desarrollo para que lo que publicamos funcione con teclado, lector de pantalla, magnificador o comandos de voz. Auditorías con WCAG 2.2, patrones y componentes accesibles, pruebas con tecnologías de apoyo y acompañar a los equipos para que la accesibilidad esté presente desde el primer boceto.',
+    en: 'I’m an Accessibility UX Engineer in Thomson Reuters’ Engineering organization. Day to day I find and fix the accessibility issues in our products, and I research reusable solutions so teams don’t have to solve the same problem twice.',
+    es: 'Soy ingeniero de accesibilidad y UX en el área de Ingeniería de Thomson Reuters. En el día a día encuentro y corrijo los problemas de accesibilidad de nuestros productos, e investigo soluciones reutilizables para que los equipos no tengan que resolver dos veces el mismo problema.',
   },
+  nowHighlights: [
+    {
+      t: { en: 'Accessibility fixes', es: 'Corrección de accesibilidad' },
+      d: {
+        en: 'Screen reader announcements, colour contrast, keyboard navigation and focus: I diagnose and fix the issues that keep people out.',
+        es: 'Lo que el lector de pantalla no anuncia, el contraste de color, la navegación con teclado y el foco: diagnostico y corrijo lo que deja fuera a las personas.',
+      },
+    },
+    {
+      t: { en: 'Accessible patterns research', es: 'Investigación de patrones accesibles' },
+      d: {
+        en: 'Reusable React accessibility hooks. Current prototype: a form that takes you straight to a single error, or shows an error summary when there are several, with an Alt + E shortcut that jumps only between the fields that need fixing.',
+        es: 'Hooks de accesibilidad reutilizables en React. Prototipo actual: un formulario que te lleva directo al error cuando hay uno, o muestra un resumen cuando hay varios, con el atajo Alt + E para saltar solo entre los campos por corregir.',
+      },
+    },
+    {
+      t: { en: 'Design system education', es: 'Formación en el design system' },
+      d: {
+        en: 'I designed and built the tutorials section of the company’s design system in Storybook: how to implement its components in code and design, connect them and use their API.',
+        es: 'Diseñé y desarrollé la sección de tutoriales del design system de la empresa en Storybook: cómo implementar sus componentes en código y en diseño, conectarlos y usar su API.',
+      },
+    },
+  ],
   stats: [
     { n: '15+', label: { en: 'years designing and building for the web', es: 'años diseñando y desarrollando web' } },
     { n: '30+', label: { en: 'brands, agencies and institutions', es: 'marcas, agencias e instituciones' } },
@@ -130,6 +153,7 @@ export const ui = {
   expTitle: { en: 'From 3D and video to accessibility.', es: 'Del 3D y el video a la accesibilidad.' },
   eduLabel: { en: 'Education', es: 'Formación' },
   education: [
+    { t: { en: '6-month accessibility training program', es: 'Programa de formación en accesibilidad (6 meses)' }, s: 'Thomson Reuters' },
     { t: { en: 'BA in Advertising Design', es: 'Licenciatura en Diseño Publicitario' }, s: 'Instituto de Mercadotecnia y Publicidad' },
     { t: { en: 'Audio Engineering', es: 'Ingeniería en Audio' }, s: 'G. Martell' },
   ],
@@ -390,7 +414,7 @@ export const more: More[] = [
 
 export type Job = { years: string; company: string; role: T; note?: T }
 export const jobs: Job[] = [
-  { years: 'now', company: 'Thomson Reuters', role: { en: 'Accessibility & UX Specialist', es: 'Especialista en accesibilidad y UX' } },
+  { years: 'now', company: 'Thomson Reuters', role: { en: 'Accessibility UX Engineer · Engineering', es: 'Ingeniero de accesibilidad y UX · Ingeniería' } },
   { years: '2020', company: 'Totalplay', role: { en: 'Front-End Developer', es: 'Desarrollador front-end' } },
   { years: '2019–2020', company: 'Solucionika · Internet NOX', role: { en: 'Front-End Developer & UI Designer', es: 'Desarrollador front-end y diseñador UI' } },
   { years: '2019', company: 'Tanque Group', role: { en: 'Freelance Email Developer', es: 'Desarrollador de email freelance' }, note: { en: 'Google, Waze', es: 'Google, Waze' } },

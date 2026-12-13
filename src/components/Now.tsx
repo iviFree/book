@@ -21,6 +21,14 @@ export default function Now() {
           <Reveal delay={0.1}>
             <p className="lead">{t(ui.nowBody)}</p>
           </Reveal>
+          <ul className="highlights">
+            {ui.nowHighlights.map((h, i) => (
+              <Reveal as="li" key={i} delay={0.08 * i}>
+                <h3>{t(h.t)}</h3>
+                <p>{t(h.d)}</p>
+              </Reveal>
+            ))}
+          </ul>
           <ul className="stats">
             {ui.stats.map((s, i) => (
               <Reveal as="li" key={s.n} delay={0.1 * i}>

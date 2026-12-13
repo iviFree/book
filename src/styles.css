@@ -631,6 +631,37 @@ section:focus {
   }
 }
 
+.highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.highlights > li {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--fg);
+}
+
+.highlights h3 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 0.75rem;
+}
+
+.highlights p {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 1000px) {
+  .highlights {
+    grid-template-columns: 1fr;
+  }
+}
+
 .stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
