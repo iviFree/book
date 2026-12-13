@@ -1,6 +1,6 @@
 /**
- * Decorative HUD overlay for the intro: fine reticles, measuring rulers, crosshairs,
- * small glyphs, readouts and the occasional glitch block. Everything is aria-hidden,
+ * Decorative background for the intro: fine reticles, crosshairs, small glyphs
+ * and the occasional glitch block. Everything is aria-hidden,
  * small and low contrast; it stays out of the central area where the text sits.
  * All motion is CSS and stops with the Motion switch or prefers-reduced-motion.
  */
@@ -33,8 +33,6 @@ const blocks: Pos[] = [
   { top: '85%', left: '27%', c: 'var(--green)', dur: '13s', delay: '-8s' },
   { top: '8%', left: '64%', c: 'var(--red)', dur: '17s', delay: '-11s' },
 ]
-
-const readout = ['0x3EF2FF', '0x4D7CFF', '0xFF4FD8', '0x3DFFA8', 'A11Y::OK', 'WCAG 2.2']
 
 const style = (p: Pos) => ({
   top: p.top,
@@ -84,30 +82,6 @@ export default function GlitchHud() {
   return (
     <div className="ghud" aria-hidden="true">
       <div className="ghud-grid" />
-
-      <span className="ghud-corner tl" />
-      <span className="ghud-corner tr" />
-      <span className="ghud-corner bl" />
-      <span className="ghud-corner br" />
-
-      <div className="ghud-ruler">
-        {['00', '20', '40', '60', '80'].map((n) => (
-          <span key={n}>{n}</span>
-        ))}
-      </div>
-
-      <ul className="ghud-readout">
-        {readout.map((r, i) => (
-          <li key={r} style={{ animationDelay: `${-i * 1.3}s` }}>
-            {r}
-          </li>
-        ))}
-      </ul>
-
-      <p className="ghud-tag tag-a">SYS://A11Y-UX</p>
-      <p className="ghud-tag tag-b">
-        SIG <span className="ghud-blink" /> 98.2%
-      </p>
 
       {plus.map((p, i) => (
         <span key={i} className="ghud-plus" style={style(p)} />

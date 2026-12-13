@@ -216,8 +216,8 @@ export type Case = {
 
 export const cases: Case[] = [
   {
-    id: 'quiniellon',
-    client: 'Quiniellón',
+    id: 'quinie-john',
+    client: 'Quinie-John',
     via: { en: 'Own product · In development', es: 'Producto propio · En desarrollo' },
     summary: {
       en: 'A Liga MX prediction app, built end to end: brand, business rules, UX/UI and development.',
@@ -226,7 +226,11 @@ export const cases: Case[] = [
     role: { en: 'Founder · Product, brand & engineering', es: 'Fundador · Producto, marca e ingeniería' },
     year: '2026',
     stack: 'Next.js · PWA · Encrypted data · AI-assisted development',
-    visual: { big: '1 X 2', label: { en: 'Liga MX predictions · installable web app', es: 'Quinielas de la Liga MX · app web instalable' } },
+    img: '/work/quinie-john.webp',
+    alt: {
+      en: 'Quinie-John on a tablet and a phone, in its dark theme with lime green accents: the "My ticket" screen with Liga MX matches to pick home, draw or away, and the standings table with the prize pool.',
+      es: 'Quinie-John en tableta y celular, en su tema oscuro con acentos verde lima: la pantalla "Mi boleto" con partidos de la Liga MX para elegir local, empate o visitante, y la tabla de posiciones con la bolsa del premio.',
+    },
     challenge: {
       en: 'Friends’ football pools usually live in spreadsheets and group chats. The goal: a real product, with its own brand, clear rules and an experience people want to open every matchday.',
       es: 'Las quinielas entre amigos suelen vivir en hojas de cálculo y grupos de chat. El objetivo: un producto de verdad, con marca propia, reglas claras y una experiencia que den ganas de abrir cada jornada.',
@@ -269,17 +273,21 @@ export const cases: Case[] = [
       en: 'Access and check-in system for the anniversary celebration of El Palacio de Hierro Polanco, with 1,500 to 2,000 guests.',
       es: 'Sistema de acceso y registro para la celebración de aniversario de El Palacio de Hierro Polanco, con 1,500 a 2,000 invitados.',
     },
-    role: { en: 'Solution design & development', es: 'Diseño de la solución y desarrollo' },
+    role: { en: 'Access system & entry logic', es: 'Sistema de acceso y lógica de entrada' },
     year: '2025',
-    stack: 'Web app · Unique access codes · Email · AI-assisted development',
-    visual: { big: '2,000', label: { en: 'guests checked in with personal access codes', es: 'invitados registrados con códigos de acceso personales' } },
+    stack: 'Next.js · Supabase · Single-use access codes · AI-assisted development',
+    img: '/work/palacio.webp',
+    alt: {
+      en: 'Two screens of the entry system over a black and white photo of El Palacio de Hierro Polanco: the staff sign-in, and a code check showing "Access granted" with the guest’s name, email, time of entry and invitation type (sample data).',
+      es: 'Dos pantallas del sistema de entrada sobre una foto en blanco y negro de El Palacio de Hierro Polanco: el acceso del personal y una verificación de código con "Acceso permitido", nombre, correo, hora de entrada y tipo de invitación (datos de ejemplo).',
+    },
     challenge: {
       en: 'An event four times bigger than Copa LIVE, with special requirements from several of the people and teams involved, and no room for a bottleneck at the entrance.',
       es: 'Un evento cuatro veces más grande que Copa LIVE, con requerimientos especiales de varias de las personas y equipos involucrados, y sin margen para que se hiciera un cuello de botella en la entrada.',
     },
     did: {
-      en: 'I adapted and scaled the access system: personal codes sent by email, fast check-in at the door with guest verification, and custom rules for the special requests of each stakeholder.',
-      es: 'Adapté y escalé el sistema de acceso: códigos personales enviados por correo, registro rápido en la entrada con verificación del invitado y reglas a la medida para las peticiones especiales de cada involucrado.',
+      en: 'I built the system and the entry logic: door staff sign in, type the guest’s code and instantly see who they are, whether the invitation is single or double, and if the code was already used. Each code works only once, with attempt limits and a strict security policy.',
+      es: 'Hice el sistema y la lógica de entrada: el personal inicia sesión, escribe el código del invitado y ve al instante quién es, si su invitación es sencilla o doble y si el código ya se usó. Cada código sirve una sola vez, con límite de intentos y una política de seguridad estricta.',
     },
   },
   {
@@ -477,7 +485,7 @@ export const more: More[] = [
 export type Job = { years: string; company: string; role: T; note?: T }
 export const jobs: Job[] = [
   { years: '2022–now', company: 'Thomson Reuters', role: { en: 'Accessibility UX Engineer · Engineering', es: 'Ingeniero de accesibilidad y UX · Ingeniería' } },
-  { years: '2026', company: 'Quiniellón', role: { en: 'Own product: brand, business rules and development', es: 'Producto propio: marca, reglas de negocio y desarrollo' } },
+  { years: '2026', company: 'Quinie-John', role: { en: 'Own product: brand, business rules and development', es: 'Producto propio: marca, reglas de negocio y desarrollo' } },
   { years: '2025', company: 'Freelance', role: { en: 'Event access systems', es: 'Sistemas de acceso para eventos' }, note: { en: 'TikTok LIVE, El Palacio de Hierro', es: 'TikTok LIVE, El Palacio de Hierro' } },
   { years: '2020', company: 'Totalplay', role: { en: 'Front-End Developer', es: 'Desarrollador front-end' } },
   { years: '2019–2020', company: 'Solucionika · Internet NOX', role: { en: 'Front-End Developer & UI Designer', es: 'Desarrollador front-end y diseñador UI' } },
