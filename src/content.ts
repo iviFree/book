@@ -16,6 +16,7 @@ export const ui = {
   langSwitch: { en: 'Ver en español', es: 'View in English' },
   langShort: { en: 'ES', es: 'EN' },
   home: { en: 'Alonso Antúnez, home', es: 'Alonso Antúnez, inicio' },
+  motionToggle: { en: 'Motion', es: 'Movimiento' },
 
   heroEyebrow: { en: 'Accessibility UX Engineer · Mexico City', es: 'Ingeniero de accesibilidad y UX · Ciudad de México' },
   heroTitle: {
@@ -106,8 +107,8 @@ export const ui = {
     {
       t: { en: 'Motion with consent', es: 'Movimiento con permiso' },
       d: {
-        en: 'Animation should guide, not distract. This site turns off parallax and movement when your system asks for reduced motion, and anything that moves on its own can be paused.',
-        es: 'La animación debe guiar, no distraer. Este sitio apaga el parallax y el movimiento si tu sistema pide reducirlo, y todo lo que se mueve solo se puede pausar.',
+        en: 'Animation should guide, not distract. This site turns off parallax and movement when your system asks for reduced motion, and the Motion switch at the top stops every animation and glitch.',
+        es: 'La animación debe guiar, no distraer. Este sitio apaga el parallax y el movimiento si tu sistema pide reducirlo, y el botón Movimiento de arriba detiene todas las animaciones y glitches.',
       },
     },
     {
@@ -120,8 +121,8 @@ export const ui = {
   ],
   siteFeaturesLabel: { en: 'Built into this site', es: 'Lo que tiene este sitio' },
   siteFeatures: {
-    en: ['Skip link and landmarks', 'Visible keyboard focus', 'AA colour contrast', 'Reduced-motion support', 'Pausable marquee', 'Readable at 400% zoom'],
-    es: ['Enlace para saltar y regiones', 'Foco de teclado visible', 'Contraste AA', 'Respeta "reducir movimiento"', 'Carrusel con pausa', 'Legible con zoom al 400%'],
+    en: ['Skip link and landmarks', 'Visible keyboard focus', 'AA colour contrast', 'Reduced-motion support', 'Motion on/off switch', 'Pausable marquee', 'Readable at 400% zoom'],
+    es: ['Enlace para saltar y regiones', 'Foco de teclado visible', 'Contraste AA', 'Respeta "reducir movimiento"', 'Botón para apagar el movimiento', 'Carrusel con pausa', 'Legible con zoom al 400%'],
   },
 
   capLabel: { en: 'What I do', es: 'Qué hago' },

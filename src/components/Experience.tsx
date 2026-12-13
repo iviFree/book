@@ -1,6 +1,7 @@
 import { useLang } from '../i18n'
 import { jobs, ui } from '../content'
 import Reveal from './Reveal'
+import Scramble from './Scramble'
 
 export default function Experience() {
   const { t } = useLang()
@@ -9,7 +10,7 @@ export default function Experience() {
       <div className="container exp-grid">
         <div className="exp-intro">
           <Reveal>
-            <p className="label">{t(ui.expLabel)}</p>
+            <p className="label"><Scramble text={t(ui.expLabel)} /></p>
           </Reveal>
           <Reveal as="h2">
             <span id="exp-title" className="display-md">
@@ -17,7 +18,7 @@ export default function Experience() {
             </span>
           </Reveal>
           <Reveal delay={0.1} className="edu">
-            <h3 className="label">{t(ui.eduLabel)}</h3>
+            <h3 className="label"><Scramble text={t(ui.eduLabel)} /></h3>
             <ul>
               {ui.education.map((e) => (
                 <li key={e.s}>

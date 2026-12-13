@@ -1,14 +1,15 @@
 import { useLang } from '../i18n'
 import { ui } from '../content'
 import Reveal from './Reveal'
+import Scramble from './Scramble'
 
 export default function Approach() {
   const { t, lang } = useLang()
   return (
-    <section id="approach" className="section approach invert" aria-labelledby="approach-title" tabIndex={-1}>
+    <section id="approach" className="section approach grid-bg" aria-labelledby="approach-title" tabIndex={-1}>
       <div className="container">
         <Reveal>
-          <p className="label">{t(ui.approachLabel)}</p>
+          <p className="label"><Scramble text={t(ui.approachLabel)} /></p>
         </Reveal>
         <Reveal as="h2">
           <span id="approach-title" className="display-lg">
@@ -30,7 +31,7 @@ export default function Approach() {
 
         <div className="caps">
           <Reveal>
-            <h3 className="label">{t(ui.capLabel)}</h3>
+            <h3 className="label"><Scramble text={t(ui.capLabel)} /></h3>
           </Reveal>
           <div className="caps-grid">
             {ui.capabilities.map((c, i) => (
@@ -47,7 +48,7 @@ export default function Approach() {
         </div>
 
         <Reveal className="site-features">
-          <h3 className="label">{t(ui.siteFeaturesLabel)}</h3>
+          <h3 className="label"><Scramble text={t(ui.siteFeaturesLabel)} /></h3>
           <ul>
             {ui.siteFeatures[lang].map((f) => (
               <li key={f}>{f}</li>

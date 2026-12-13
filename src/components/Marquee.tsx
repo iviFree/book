@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLang } from '../i18n'
 import { brands, ui } from '../content'
+import Scramble from './Scramble'
 
 /**
  * Auto-scrolling brand strip. WCAG 2.2.2 asks that anything moving on its own for more than
@@ -14,7 +15,7 @@ export default function Marquee() {
     <section className="marquee-section" aria-labelledby="marquee-title">
       <div className="container marquee-head">
         <h2 id="marquee-title" className="label">
-          {t(ui.marqueeLabel)}
+          <Scramble text={t(ui.marqueeLabel)} />
         </h2>
         <button
           type="button"

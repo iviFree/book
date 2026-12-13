@@ -1,6 +1,7 @@
 import { useLang } from '../i18n'
 import { ui } from '../content'
 import Reveal from './Reveal'
+import Scramble from './Scramble'
 
 export default function Now() {
   const { t } = useLang()
@@ -9,7 +10,7 @@ export default function Now() {
       <div className="container now-grid">
         <Reveal>
           <p className="label">
-            <span className="dot" aria-hidden="true" /> {t(ui.nowLabel)} · Thomson Reuters
+            <span className="dot" aria-hidden="true" /> <Scramble text={`${t(ui.nowLabel)} · Thomson Reuters`} />
           </p>
         </Reveal>
         <div>

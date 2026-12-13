@@ -1,6 +1,7 @@
-import { MotionConfig, motion, useReducedMotion, useScroll, useSpring } from 'motion/react'
+import { motion, useReducedMotionConfig, useScroll, useSpring } from 'motion/react'
 import { useLang } from './i18n'
 import { ui } from './content'
+import { MotionPrefProvider } from './motionPref'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import Marquee from './components/Marquee'
@@ -11,20 +12,20 @@ import Approach from './components/Approach'
 import Experience from './components/Experience'
 import Contact from './components/Contact'
 
-export default function App() {
+function Page() {
   const { t } = useLang()
+  const reduce = useReducedMotionConfig()
   const { scrollYProgress } = useScroll()
-  const reduce = useReducedMotion()
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 })
   const progress = reduce ? scrollYProgress : smooth
 
   return (
-    // reducedMotion="user": Motion drops transform/layout animation when the OS asks for reduced motion.
-    <MotionConfig reducedMotion="user">
+    <>
       <a className="skip-link" href="#main">
         {t(ui.skip)}
       </a>
       <motion.div className="progress" style={{ scaleX: progress }} aria-hidden="true" />
+      <div className="scanlines" aria-hidden="true" />
       <Header />
       <main id="main" tabIndex={-1}>
         <Hero />
@@ -36,6 +37,14 @@ export default function App() {
         <Experience />
         <Contact />
       </main>
-    </MotionConfig>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <MotionPrefProvider>
+      <Page />
+    </MotionPrefProvider>
   )
 }

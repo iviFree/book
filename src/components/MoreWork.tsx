@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react
 import { useLang } from '../i18n'
 import { more, ui } from '../content'
 import Reveal from './Reveal'
+import Scramble from './Scramble'
 
 /**
  * A plain list of projects. On devices with a fine pointer, a preview image follows the cursor.
@@ -21,7 +22,7 @@ export default function MoreWork() {
       <div className="container">
         <Reveal as="h2">
           <span id="more-title" className="label">
-            {t(ui.moreLabel)}
+            <Scramble text={t(ui.moreLabel)} />
           </span>
         </Reveal>
         <ul

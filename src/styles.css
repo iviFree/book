@@ -1206,3 +1206,420 @@ section:focus {
     outline: 3px solid Highlight;
   }
 }
+
+/* =====================================================================
+   Cyberpunk layer (test-02): neon accent, HUD details, glitch, scanlines.
+   Every looping effect stops with the header "Motion" switch or the OS
+   reduced-motion setting. No flashing: glitches are short offsets, not
+   luminance flashes.
+   ===================================================================== */
+:root {
+  --accent: #3ef2ff; /* 13.9:1 on --ink */
+  --accent-2: #ff3d7f; /* used only for chromatic offsets, never for text */
+  --ink: #07080a;
+  --ink-2: #0f1115;
+  --line-on-ink: rgba(62, 242, 255, 0.14);
+}
+
+body {
+  background: var(--ink);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 0;
+  box-shadow: 0 0 0 6px var(--bg), 0 0 18px 4px rgba(62, 242, 255, 0.35);
+}
+
+.progress {
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+
+.dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* Static scanlines + vignette over the whole page (decorative, no animation). */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
+    radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.45));
+}
+
+/* Slightly condensed display type for a sharper, technical feel. */
+.hero-title,
+.display-xl,
+.display-lg,
+.display-md,
+.case-title,
+.stat-n {
+  font-variation-settings: 'wdth' 88;
+}
+
+/* Labels read like terminal comments. */
+.label::before,
+.eyebrow::before {
+  content: '// ';
+  color: var(--accent);
+}
+
+.case-num,
+.principle-n,
+.job-years,
+.more-year {
+  color: var(--accent);
+}
+
+.case-num::before {
+  content: '[';
+}
+.case-num::after {
+  content: ']';
+}
+
+/* ---------- Buttons: sharp edges, neon hover ---------- */
+.btn,
+.lang-toggle,
+.menu-toggle,
+.marquee-toggle,
+.motion-toggle,
+.site-features li,
+.case-media,
+.more-preview,
+.site-features {
+  border-radius: 2px;
+}
+
+.btn {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.btn-primary:hover,
+.btn-ghost:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+  box-shadow: 0 0 24px rgba(62, 242, 255, 0.35);
+}
+
+.lang-toggle:hover,
+.menu-toggle:hover,
+.marquee-toggle:hover,
+.motion-toggle:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.motion-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background-color 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.motion-led {
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+}
+
+.motion-led[data-on='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+@media (max-width: 760px) {
+  .motion-toggle {
+    padding: 0 0.625rem;
+    font-size: 0.6875rem;
+  }
+}
+
+.nav-desktop a::after {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+
+.text-link:hover,
+.nav-desktop a:hover {
+  color: var(--accent);
+}
+
+/* ---------- Hero: grid floor, HUD readouts ---------- */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line-on-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-on-ink) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(80% 70% at 50% 40%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(80% 70% at 50% 40%, #000 20%, transparent 75%);
+  opacity: 0.55;
+}
+
+.hud {
+  position: absolute;
+  top: calc(var(--header-h) + 0.75rem);
+  right: var(--pad);
+  z-index: 1;
+  display: flex;
+  gap: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-on-ink);
+}
+
+.hud-status {
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .hud span:not(.hud-status) {
+    display: none;
+  }
+}
+
+.hero-big {
+  -webkit-text-stroke: 1px rgba(62, 242, 255, 0.16);
+}
+
+/* ---------- Glitch on the giant background word (aria-hidden, so pseudo copies are safe) ---------- */
+.glitch {
+  isolation: isolate;
+}
+
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: transparent;
+  opacity: 0;
+}
+
+.glitch::before {
+  -webkit-text-stroke: 1px var(--accent);
+}
+
+.glitch::after {
+  -webkit-text-stroke: 1px var(--accent-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion='on'] .glitch::before {
+    animation: glitch-a 6s steps(1) infinite;
+  }
+  html[data-motion='on'] .glitch::after {
+    animation: glitch-b 6s steps(1) infinite;
+  }
+  /* Chromatic jitter on the real headline: text-shadow only, never extra text. */
+  html[data-motion='on'] .glitch-shadow {
+    animation: shadow-burst 9s steps(1) 1.6s infinite;
+  }
+  html[data-motion='on'] .glitch-hover:hover,
+  html[data-motion='on'] .case:hover .case-title {
+    animation: shadow-burst-short 0.5s steps(1) 1;
+  }
+  html[data-motion='on'] .case-media:hover img {
+    animation: slice 0.55s steps(1) 1;
+  }
+}
+
+@keyframes glitch-a {
+  0%, 88%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }
+  89% { opacity: 1; transform: translate(-6px, 0); clip-path: inset(8% 0 62% 0); }
+  91% { opacity: 1; transform: translate(5px, 0); clip-path: inset(48% 0 28% 0); }
+  93% { opacity: 1; transform: translate(-3px, 0); clip-path: inset(70% 0 6% 0); }
+  95% { opacity: 0; }
+}
+
+@keyframes glitch-b {
+  0%, 89%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 100% 0); }
+  90% { opacity: 1; transform: translate(6px, 0); clip-path: inset(30% 0 44% 0); }
+  92% { opacity: 1; transform: translate(-4px, 0); clip-path: inset(12% 0 70% 0); }
+  94% { opacity: 1; transform: translate(3px, 0); clip-path: inset(60% 0 18% 0); }
+  96% { opacity: 0; }
+}
+
+@keyframes shadow-burst {
+  0%, 93%, 100% { text-shadow: none; transform: none; }
+  94% { text-shadow: -3px 0 var(--accent-2), 3px 0 var(--accent); transform: translateX(2px); }
+  95.5% { text-shadow: 2px 0 var(--accent-2), -2px 0 var(--accent); transform: translateX(-2px) skewX(-2deg); }
+  97% { text-shadow: -1px 0 var(--accent-2), 1px 0 var(--accent); transform: none; }
+}
+
+@keyframes shadow-burst-short {
+  0% { text-shadow: -3px 0 var(--accent-2), 3px 0 var(--accent); transform: translateX(2px); }
+  30% { text-shadow: 3px 0 var(--accent-2), -3px 0 var(--accent); transform: translateX(-2px) skewX(-3deg); }
+  60% { text-shadow: -1px 0 var(--accent-2), 1px 0 var(--accent); transform: none; }
+  100% { text-shadow: none; }
+}
+
+/* Image glitch: slices only (clip-path + filter), so it doesn't fight the parallax transform. */
+@keyframes slice {
+  0% { clip-path: inset(10% 0 70% 0); filter: hue-rotate(40deg) saturate(1.6); }
+  15% { clip-path: inset(55% 0 20% 0); }
+  30% { clip-path: inset(0 0 0 0); filter: contrast(1.3); }
+  45% { clip-path: inset(30% 0 45% 0); filter: hue-rotate(-30deg); }
+  60%, 100% { clip-path: inset(0 0 0 0); filter: none; }
+}
+
+/* ---------- HUD corner brackets on project frames ---------- */
+.hud-frame::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  z-index: 2;
+  pointer-events: none;
+  --c: var(--accent);
+  --l: 18px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l) no-repeat;
+  opacity: 0.8;
+  transition: inset 0.4s var(--ease), opacity 0.4s var(--ease);
+}
+
+.case:hover .hud-frame::after {
+  inset: 20px;
+  opacity: 1;
+}
+
+.case-media {
+  border: 1px solid var(--line-on-ink);
+}
+
+/* ---------- Sections ---------- */
+.grid-bg {
+  position: relative;
+  background-color: var(--ink-2);
+  background-image:
+    linear-gradient(var(--line-on-ink) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-on-ink) 1px, transparent 1px);
+  background-size: 96px 96px;
+  border-block: 1px solid var(--line-on-ink);
+}
+
+.caps-grid h4 {
+  border-bottom-color: var(--accent);
+}
+
+.highlights > li {
+  border-top-color: var(--accent);
+}
+
+.site-features {
+  border-color: var(--line-on-ink);
+  background: rgba(7, 8, 10, 0.6);
+}
+
+.site-features li {
+  border-color: var(--line-on-ink);
+}
+
+.site-features li::before {
+  content: '▸ ';
+  color: var(--accent);
+}
+
+.marquee-track li:nth-child(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--muted-on-ink);
+}
+
+.email-link {
+  text-decoration-color: var(--accent);
+}
+
+.eot {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.footer-inner {
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+}
+
+@media (max-width: 760px) {
+  .footer-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Global motion switch ---------- */
+html[data-motion='off'] {
+  scroll-behavior: auto;
+}
+
+html[data-motion='off'] *,
+html[data-motion='off'] *::before,
+html[data-motion='off'] *::after {
+  animation: none !important;
+}
+
+html[data-motion='off'] .marquee {
+  mask-image: none;
+}
+
+html[data-motion='off'] .marquee-track {
+  flex-wrap: wrap;
+  flex-shrink: 1;
+  padding-inline: var(--pad);
+  row-gap: 0.5rem;
+}
+
+html[data-motion='off'] .marquee-track[aria-hidden='true'],
+html[data-motion='off'] .marquee-toggle {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .scanlines,
+  .hero::before,
+  .hud-frame::after {
+    display: none;
+  }
+  .marquee-track li:nth-child(even) {
+    color: CanvasText;
+    -webkit-text-stroke: 0;
+  }
+}

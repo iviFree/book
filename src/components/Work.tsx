@@ -1,8 +1,9 @@
 import { useId, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotionConfig, useScroll, useTransform } from 'motion/react'
 import { useLang } from '../i18n'
 import { cases, govClientEs, ui, type Case } from '../content'
 import Reveal from './Reveal'
+import Scramble from './Scramble'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
@@ -12,7 +13,7 @@ function CaseItem({ c, index }: { c: Case; index: number }) {
   const panelId = useId()
   const titleId = useId()
   const figRef = useRef<HTMLDivElement>(null)
-  const reduce = useReducedMotion()
+  const reduce = useReducedMotionConfig()
 
   // Parallax: the image drifts inside its frame while the frame crosses the viewport.
   const { scrollYProgress } = useScroll({ target: figRef, offset: ['start end', 'end start'] })
@@ -25,7 +26,7 @@ function CaseItem({ c, index }: { c: Case; index: number }) {
     <article className="case" aria-labelledby={titleId}>
       <motion.div
         ref={figRef}
-        className="case-media"
+        className="case-media hud-frame"
         initial={reduce ? false : { clipPath: 'inset(12% 6% 12% 6%)' }}
         whileInView={{ clipPath: 'inset(0% 0% 0% 0%)' }}
         viewport={{ once: true, margin: '0px 0px -15% 0px' }}
@@ -57,7 +58,7 @@ function CaseItem({ c, index }: { c: Case; index: number }) {
           <p className="case-num" aria-hidden="true">
             {num}
           </p>
-          <h3 id={titleId} className="case-title">
+          <h3 id={titleId} className="case-title glitch-hover">
             {client}
           </h3>
           {c.via && <p className="case-via">{(lang === 'es' ? 'vía ' : 'via ') + t(c.via)}</p>}
@@ -129,7 +130,7 @@ export default function Work() {
     <section id="work" className="section work" aria-labelledby="work-title" tabIndex={-1}>
       <div className="container">
         <Reveal>
-          <p className="label">{t(ui.workLabel)}</p>
+          <p className="label"><Scramble text={t(ui.workLabel)} /></p>
         </Reveal>
         <Reveal as="h2">
           <span id="work-title" className="display-md">

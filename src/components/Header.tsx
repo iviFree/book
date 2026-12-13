@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useLang } from '../i18n'
 import { ui } from '../content'
+import { useMotionPref } from '../motionPref'
 
 const links = [
   { href: '#work', key: 'work' },
@@ -12,6 +13,7 @@ const links = [
 
 export default function Header() {
   const { lang, setLang, t } = useLang()
+  const { motionOn, setMotionOn } = useMotionPref()
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -41,7 +43,7 @@ export default function Header() {
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="header-inner">
-        <a className="brand" href="#main" aria-label={t(ui.home)}>
+        <a className="brand glitch-hover" href="#main" aria-label={t(ui.home)}>
           <span aria-hidden="true">Alonso Antúnez</span>
         </a>
 
@@ -56,6 +58,15 @@ export default function Header() {
         </nav>
 
         <div className="header-actions">
+          <button
+            type="button"
+            className="motion-toggle"
+            aria-pressed={motionOn}
+            onClick={() => setMotionOn(!motionOn)}
+          >
+            <span className="motion-led" aria-hidden="true" data-on={motionOn} />
+            {t(ui.motionToggle)}
+          </button>
           <button type="button" className="lang-toggle" onClick={toggleLang} lang={lang === 'en' ? 'es' : 'en'}>
             {/* Visible label stays in the accessible name (WCAG 2.5.3 Label in Name). */}
             {t(ui.langShort)}
