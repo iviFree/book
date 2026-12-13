@@ -5,6 +5,10 @@ import { ui } from '../content'
 import CodeField from './CodeField'
 import GlitchHud from './GlitchHud'
 import Scramble from './Scramble'
+import { jumpTo } from '../smooth'
+
+// Once the intro has been scrolled past it stays gone for the rest of the visit, across pages.
+let introSeen = false
 
 /**
  * Opening scene. A pinned parallax intro: a code field far away, a HUD of reticles and glyphs,
@@ -18,7 +22,11 @@ export default function Intro() {
   const { t } = useLang()
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotionConfig()
-  const [gone, setGone] = useState(false)
+  // Arriving with a target (/#contact, or back to a case) skips the intro.
+  const [gone, setGone] = useState(() => {
+    if (window.location.hash.length > 1) introSeen = true
+    return introSeen
+  })
   const removedHeight = useRef(0)
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
@@ -47,6 +55,7 @@ export default function Intro() {
       if (!el) return
       if (el.getBoundingClientRect().bottom <= 0) {
         removedHeight.current = el.offsetHeight
+        introSeen = true
         setGone(true)
       }
     }
@@ -55,17 +64,32 @@ export default function Intro() {
     return () => window.removeEventListener('scroll', check)
   }, [gone])
 
+  // Jumping to a section from the menu or a skip link removes the intro right away.
+  useEffect(() => {
+    if (gone) return
+    const onHash = () => {
+      const el = ref.current
+      if (!el) return
+      removedHeight.current = el.offsetHeight
+      introSeen = true
+      setGone(true)
+    }
+    window.addEventListener('app:hash', onHash)
+    return () => window.removeEventListener('app:hash', onHash)
+  }, [gone])
+
   useLayoutEffect(() => {
     if (gone && removedHeight.current) {
-      window.scrollTo({ top: Math.max(0, window.scrollY - removedHeight.current), behavior: 'instant' })
+      jumpTo(Math.max(0, window.scrollY - removedHeight.current))
       removedHeight.current = 0
     }
   }, [gone])
 
   const skip = () => {
     const main = document.getElementById('main')
-    main?.scrollIntoView({ behavior: 'instant' })
-    main?.focus({ preventScroll: true })
+    if (!main) return
+    jumpTo(main.getBoundingClientRect().top + window.scrollY)
+    main.focus({ preventScroll: true })
   }
 
   if (gone) return null

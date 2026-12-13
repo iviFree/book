@@ -1,0 +1,329 @@
+/**
+ * "Signal" image layer. One fixed WebGL canvas sits behind the page and draws every registered
+ * project image exactly where its <img> is, so the HTML stays the source of truth (alt text,
+ * layout, lazy loading) while the pixels get the effect:
+ *   - a glitch reveal the first time an image enters the screen,
+ *   - RGB split and a slight bend that follow scroll speed,
+ *   - a lens ripple and chromatic aberration around the pointer on hover.
+ * It is only created when full motion is allowed and WebGL works; otherwise the plain images show.
+ */
+import { addTicker } from '../smooth'
+
+const VERT = `
+attribute vec2 aPos;
+uniform vec4 uRect;   // x, y, w, h in CSS px (top-left origin)
+uniform vec2 uView;   // viewport size in CSS px
+uniform float uVel;
+varying vec2 vUv;
+void main() {
+  vUv = aPos;
+  vec2 p = uRect.xy + aPos * uRect.zw;
+  // Bend: the middle of the image lags a little behind fast scrolling.
+  p.y += sin(aPos.x * 3.14159) * uVel * 48.0;
+  vec2 clip = p / uView * 2.0 - 1.0;
+  gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+}`
+
+const FRAG = `
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uTexSize;
+uniform vec2 uSize;
+uniform vec2 uMouse;
+uniform float uTime;
+uniform float uHover;
+uniform float uReveal;
+uniform float uVel;
+varying vec2 vUv;
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+vec2 cover(vec2 uv) {
+  float rs = uSize.x / uSize.y;
+  float ri = uTexSize.x / uTexSize.y;
+  vec2 s = rs < ri ? vec2(rs / ri, 1.0) : vec2(1.0, ri / rs);
+  return (uv - 0.5) * s + 0.5;
+}
+
+void main() {
+  vec2 uv = vUv;
+  float aspect = uSize.x / uSize.y;
+
+  // Hover: a soft lens ripple around the pointer and a slow push-in.
+  vec2 d = uv - uMouse;
+  d.x *= aspect;
+  float dist = length(d);
+  vec2 dirM = dist > 0.0001 ? d / dist : vec2(1.0, 0.0);
+  float ripple = sin(dist * 26.0 - uTime * 3.2) * exp(-dist * 4.5) * 0.007 * uHover;
+  uv += dirM * ripple;
+  uv = (uv - 0.5) * (1.0 - 0.035 * uHover) + 0.5;
+
+  // Reveal: horizontal bands jump sideways while the signal locks in.
+  float glitch = 1.0 - uReveal;
+  float band = floor(vUv.y * 28.0);
+  float n = hash(vec2(band, floor(uTime * 14.0)));
+  uv.x += (n - 0.5) * 0.14 * glitch * step(0.62, n);
+
+  // Chromatic aberration: always a hair, more with speed, hover and the reveal.
+  float split = 0.0015 + abs(uVel) * 0.018 + uHover * 0.010 * exp(-dist * 2.2) + glitch * 0.028;
+  vec2 dir = normalize(mix(vec2(1.0, 0.0), dirM, uHover * 0.65) + vec2(0.0, uVel * 0.8));
+  float r = texture2D(uTex, cover(uv + dir * split)).r;
+  float g = texture2D(uTex, cover(uv)).g;
+  float b = texture2D(uTex, cover(uv - dir * split)).b;
+  vec3 col = vec3(r, g, b);
+
+  // Wipe from the top with a blocky, noisy edge and a cyan scan line on it.
+  float bn = hash(vec2(floor(vUv.x * 14.0), floor(vUv.y * 28.0))) * 0.14;
+  float front = uReveal * 1.2;
+  float y = vUv.y + bn;
+  float mask = step(y, front);
+  float line = smoothstep(0.035, 0.0, abs(y - front)) * glitch;
+  col += vec3(0.24, 0.95, 1.0) * line * 0.9;
+  mask = max(mask, line);
+
+  gl_FragColor = vec4(col * mask, mask);
+}`
+
+type Item = {
+  img: HTMLImageElement
+  frame: HTMLElement
+  tex: WebGLTexture | null
+  size: [number, number]
+  hover: number
+  mouse: [number, number]
+  revealStart: number | null
+  onLoad: () => void
+}
+
+const SEG = 24
+
+export class Signal {
+  private gl: WebGLRenderingContext
+  private prog: WebGLProgram
+  private items = new Set<Item>()
+  private u: Record<string, WebGLUniformLocation | null> = {}
+  private count = 0
+  private stopTicker: () => void
+  private dpr = 1
+  private vel = 0
+  private lastY = window.scrollY
+  private lastT = 0
+  private px = -1
+  private py = -1
+  private lost = false
+
+  constructor(private canvas: HTMLCanvasElement) {
+    const gl = canvas.getContext('webgl', {
+      premultipliedAlpha: true,
+      antialias: true,
+      alpha: true,
+      // Software rendering would make the whole page stutter: fall back to plain images instead.
+      failIfMajorPerformanceCaveat: true,
+      powerPreference: 'high-performance',
+    })
+    if (!gl) throw new Error('no webgl')
+    this.gl = gl
+    this.prog = this.program(VERT, FRAG)
+    gl.useProgram(this.prog)
+    for (const name of ['uRect', 'uView', 'uVel', 'uTex', 'uTexSize', 'uSize', 'uMouse', 'uTime', 'uHover', 'uReveal']) {
+      this.u[name] = gl.getUniformLocation(this.prog, name)
+    }
+
+    // A subdivided quad so the vertex shader can bend it.
+    const pos: number[] = []
+    for (let y = 0; y <= SEG; y++) for (let x = 0; x <= SEG; x++) pos.push(x / SEG, y / SEG)
+    const idx: number[] = []
+    for (let y = 0; y < SEG; y++)
+      for (let x = 0; x < SEG; x++) {
+        const a = y * (SEG + 1) + x
+        idx.push(a, a + 1, a + SEG + 1, a + 1, a + SEG + 2, a + SEG + 1)
+      }
+    this.count = idx.length
+    const vb = gl.createBuffer()
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb)
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW)
+    const ib = gl.createBuffer()
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib)
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW)
+    const loc = gl.getAttribLocation(this.prog, 'aPos')
+    gl.enableVertexAttribArray(loc)
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.enable(gl.SCISSOR_TEST)
+    gl.uniform1i(this.u.uTex, 0)
+
+    this.resize()
+    window.addEventListener('resize', this.resize)
+    window.addEventListener('pointermove', this.onPointer, { passive: true })
+    canvas.addEventListener('webglcontextlost', this.onLost)
+    this.stopTicker = addTicker(this.render)
+  }
+
+  private program(vs: string, fs: string) {
+    const gl = this.gl
+    const make = (type: number, src: string) => {
+      const sh = gl.createShader(type)!
+      gl.shaderSource(sh, src)
+      gl.compileShader(sh)
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader')
+      return sh
+    }
+    const p = gl.createProgram()!
+    gl.attachShader(p, make(gl.VERTEX_SHADER, vs))
+    gl.attachShader(p, make(gl.FRAGMENT_SHADER, fs))
+    gl.linkProgram(p)
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link')
+    return p
+  }
+
+  private resize = () => {
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+    this.canvas.width = Math.round(window.innerWidth * this.dpr)
+    this.canvas.height = Math.round(window.innerHeight * this.dpr)
+  }
+
+  private onPointer = (e: PointerEvent) => {
+    if (e.pointerType !== 'mouse') return
+    this.px = e.clientX
+    this.py = e.clientY
+  }
+
+  private onLost = (e: Event) => {
+    e.preventDefault()
+    this.lost = true
+    this.items.forEach((it) => delete it.frame.dataset.gl)
+  }
+
+  add(img: HTMLImageElement, frame: HTMLElement) {
+    const item: Item = { img, frame, tex: null, size: [1, 1], hover: 0, mouse: [0.5, 0.5], revealStart: null, onLoad: () => {} }
+    item.onLoad = () => this.upload(item)
+    if (img.complete && img.naturalWidth) this.upload(item)
+    else img.addEventListener('load', item.onLoad, { once: true })
+    this.items.add(item)
+    return () => this.remove(item)
+  }
+
+  private upload(item: Item) {
+    if (this.lost) return
+    const gl = this.gl
+    const tex = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, tex)
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    try {
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, item.img)
+    } catch {
+      return
+    }
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    item.tex = tex
+    item.size = [item.img.naturalWidth, item.img.naturalHeight]
+    item.frame.dataset.gl = 'on'
+  }
+
+  private remove(item: Item) {
+    item.img.removeEventListener('load', item.onLoad)
+    if (item.tex) this.gl.deleteTexture(item.tex)
+    delete item.frame.dataset.gl
+    this.items.delete(item)
+  }
+
+  private render = (t: number) => {
+    if (this.lost) return
+    const gl = this.gl
+    const time = t / 1000
+    const dt = this.lastT ? Math.min(0.1, time - this.lastT) : 0.016
+    this.lastT = time
+
+    // Scroll speed, smoothed and normalised to roughly -1..1.
+    const y = window.scrollY
+    const raw = dt > 0 ? (y - this.lastY) / dt : 0
+    this.lastY = y
+    this.vel += (Math.max(-1, Math.min(1, raw / 4000)) - this.vel) * 0.12
+
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height)
+    gl.scissor(0, 0, this.canvas.width, this.canvas.height)
+    gl.clearColor(0, 0, 0, 0)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.uniform2f(this.u.uView, vw, vh)
+    gl.uniform1f(this.u.uTime, time)
+    gl.uniform1f(this.u.uVel, this.vel)
+
+    for (const it of this.items) {
+      if (!it.tex) continue
+      const fr = it.frame.getBoundingClientRect()
+      if (fr.bottom < 0 || fr.top > vh || fr.width === 0) continue
+
+      if (it.revealStart === null && fr.top < vh * 0.88) it.revealStart = time
+      const reveal = it.revealStart === null ? 0 : Math.min(1, (time - it.revealStart) / 1.5)
+      const eased = 1 - Math.pow(1 - reveal, 3)
+
+      const inside = this.px >= fr.left && this.px <= fr.right && this.py >= fr.top && this.py <= fr.bottom
+      it.hover += ((inside ? 1 : 0) - it.hover) * 0.08
+      const ir = it.img.getBoundingClientRect()
+      if (inside) {
+        const mx = (this.px - ir.left) / ir.width
+        const my = (this.py - ir.top) / ir.height
+        it.mouse[0] += (mx - it.mouse[0]) * 0.15
+        it.mouse[1] += (my - it.mouse[1]) * 0.15
+      }
+
+      const d = this.dpr
+      // Clip to the visible part of the frame (scissor works in device pixels, from the bottom).
+      const left = Math.max(0, fr.left)
+      const right = Math.min(vw, fr.right)
+      const top = Math.max(0, fr.top)
+      const bottom = Math.min(vh, fr.bottom)
+      gl.scissor(
+        Math.floor(left * d),
+        Math.floor((vh - bottom) * d),
+        Math.ceil((right - left) * d),
+        Math.ceil((bottom - top) * d),
+      )
+      gl.bindTexture(gl.TEXTURE_2D, it.tex)
+      gl.uniform4f(this.u.uRect, ir.left, ir.top, ir.width, ir.height)
+      gl.uniform2f(this.u.uSize, ir.width, ir.height)
+      gl.uniform2f(this.u.uTexSize, it.size[0], it.size[1])
+      gl.uniform2f(this.u.uMouse, it.mouse[0], it.mouse[1])
+      gl.uniform1f(this.u.uHover, it.hover)
+      gl.uniform1f(this.u.uReveal, eased)
+      gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0)
+    }
+  }
+
+  destroy() {
+    this.stopTicker()
+    window.removeEventListener('resize', this.resize)
+    window.removeEventListener('pointermove', this.onPointer)
+    this.canvas.removeEventListener('webglcontextlost', this.onLost)
+    for (const it of [...this.items]) this.remove(it)
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+}
+
+/* ---------- Registry so images can register before or after the canvas exists ---------- */
+type Reg = { img: HTMLImageElement; frame: HTMLElement; off?: () => void }
+const registry = new Set<Reg>()
+let active: Signal | null = null
+
+export function attachSignal(s: Signal | null) {
+  if (active) registry.forEach((r) => r.off?.())
+  active = s
+  registry.forEach((r) => (r.off = active?.add(r.img, r.frame)))
+}
+
+export function registerImage(img: HTMLImageElement, frame: HTMLElement) {
+  const reg: Reg = { img, frame }
+  registry.add(reg)
+  reg.off = active?.add(img, frame)
+  return () => {
+    reg.off?.()
+    registry.delete(reg)
+  }
+}

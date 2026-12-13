@@ -13,6 +13,9 @@ export default function Hero() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
   const bigX = useTransform(scrollYProgress, [0, 1], ['0%', reduce ? '0%' : '-30%'])
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, reduce ? 1 : 0.2])
+  // The giant word stretches open from condensed to wide as you scroll past it.
+  const bigWidth = useTransform(scrollYProgress, [0, 0.9], reduce ? [88, 88] : [75, 100], { clamp: true })
+  const bigFvs = useTransform(bigWidth, (w) => `'wdth' ${w.toFixed(1)}`)
   const words = t(ui.heroTitle).split(' ')
 
   return (
@@ -75,7 +78,7 @@ export default function Hero() {
         </span>
       </div>
 
-      <motion.div className="hero-big glitch" data-text={t(ui.heroBig)} style={{ x: bigX }} aria-hidden="true">
+      <motion.div className="hero-big glitch" data-text={t(ui.heroBig)} style={{ x: bigX, fontVariationSettings: bigFvs }} aria-hidden="true">
         {t(ui.heroBig)}
       </motion.div>
     </section>

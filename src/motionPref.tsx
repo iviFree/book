@@ -29,3 +29,16 @@ export function useMotionPref() {
   if (!ctx) throw new Error('useMotionPref must be used inside MotionPrefProvider')
   return ctx
 }
+
+/** True only when the site switch is on AND the OS does not ask for reduced motion. */
+export function useFullMotion() {
+  const { motionOn } = useMotionPref()
+  const [osReduce, setOsReduce] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const on = () => setOsReduce(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
+  return motionOn && !osReduce
+}

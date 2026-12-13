@@ -1,39 +1,54 @@
-import { useId, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotionConfig, useScroll, useTransform } from 'motion/react'
+import { useId, useRef } from 'react'
+import { motion, useReducedMotionConfig, useScroll, useTransform } from 'motion/react'
 import { useLang } from '../i18n'
 import { cases, govClientEs, ui, type Case } from '../content'
+import { Link, useRouter } from '../router'
+import { useFullMotion } from '../motionPref'
+import { useSignalImage } from '../gl/SignalLayer'
 import Reveal from './Reveal'
 import Scramble from './Scramble'
 
 const ease = [0.22, 1, 0.36, 1] as const
 
+export function caseClient(c: Case, lang: string) {
+  return c.id === 'gov' && lang === 'es' ? govClientEs : c.client
+}
+
 function CaseItem({ c, index }: { c: Case; index: number }) {
   const { t, lang } = useLang()
-  const [open, setOpen] = useState(false)
-  const panelId = useId()
+  const { navigate } = useRouter()
   const titleId = useId()
   const figRef = useRef<HTMLDivElement>(null)
+  const imgRef = useRef<HTMLImageElement>(null)
   const reduce = useReducedMotionConfig()
+  const full = useFullMotion()
+  useSignalImage(imgRef, figRef)
 
   // Parallax: the image drifts inside its frame while the frame crosses the viewport.
   const { scrollYProgress } = useScroll({ target: figRef, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], reduce ? ['0%', '0%'] : ['-8%', '8%'])
 
-  const client = c.id === 'gov' && lang === 'es' ? govClientEs : c.client
+  const client = caseClient(c, lang)
   const num = String(index + 1).padStart(2, '0')
+  const href = `/work/${c.id}`
 
   return (
-    <article className="case" aria-labelledby={titleId}>
+    <article className="case" id={`case-${c.id}`} aria-labelledby={titleId} tabIndex={-1}>
+      {/* Mouse shortcut to the case; keyboard and screen reader users get the real link below. */}
       <motion.div
         ref={figRef}
         className="case-media hud-frame"
-        initial={reduce ? false : { clipPath: 'inset(12% 6% 12% 6%)' }}
+        data-cursor={t(ui.cursorView)}
+        onClick={() => navigate(href)}
+        // With full motion the WebGL layer does the reveal; this is the fallback.
+        initial={reduce || full ? false : { clipPath: 'inset(12% 6% 12% 6%)' }}
         whileInView={{ clipPath: 'inset(0% 0% 0% 0%)' }}
         viewport={{ once: true, margin: '0px 0px -15% 0px' }}
         transition={{ duration: 1.2, ease }}
       >
         {c.img && c.alt ? (
           <motion.img
+            ref={imgRef}
             src={c.img}
             alt={t(c.alt)}
             loading={index < 2 ? 'eager' : 'lazy'}
@@ -72,53 +87,17 @@ function CaseItem({ c, index }: { c: Case; index: number }) {
               <dt>{t(ui.year)}</dt>
               <dd>{c.year}</dd>
             </div>
-            <div>
-              <dt>{t(ui.stack)}</dt>
-              <dd>{c.stack}</dd>
-            </div>
           </dl>
           <div className="case-actions">
-            <button
-              type="button"
-              className="btn btn-ghost"
-              aria-expanded={open}
-              aria-controls={panelId}
-              onClick={() => setOpen((o) => !o)}
-            >
-              {open ? t(ui.closeCase) : t(ui.readCase)}
+            <Link className="btn btn-ghost" href={href}>
+              {t(ui.viewCase)}
               <span className="sr-only">: {client}</span>
-              <span className={`chev${open ? ' up' : ''}`} aria-hidden="true">
-                ↓
+              <span className="chev" aria-hidden="true">
+                →
               </span>
-            </button>
-            {c.url && (
-              <a className="text-link" href={c.url} target="_blank" rel="noreferrer">
-                {t(ui.visit)}
-                <span className="sr-only"> {client} {t(ui.opensNew)}</span>
-                <span aria-hidden="true"> ↗</span>
-              </a>
-            )}
+            </Link>
           </div>
         </Reveal>
-
-        <div id={panelId}>
-          <AnimatePresence initial={false}>
-            {open && (
-              <motion.div
-                className="case-panel"
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.45, ease }}
-              >
-                <h4>{t(ui.challenge)}</h4>
-                <p>{t(c.challenge)}</p>
-                <h4>{t(ui.whatIDid)}</h4>
-                <p>{t(c.did)}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
       </div>
     </article>
   )

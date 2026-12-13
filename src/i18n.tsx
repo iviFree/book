@@ -18,10 +18,6 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang
     localStorage.setItem('lang', lang)
-    document.title =
-      lang === 'es'
-        ? 'Alonso Antúnez · Ingeniero de accesibilidad y UX'
-        : 'Alonso Antúnez · Accessibility UX Engineer'
   }, [lang])
 
   const t = (v: Record<Lang, string>) => v[lang]

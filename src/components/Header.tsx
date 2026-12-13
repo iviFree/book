@@ -3,12 +3,13 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useLang } from '../i18n'
 import { ui } from '../content'
 import { useMotionPref } from '../motionPref'
+import { Link } from '../router'
 
 const links = [
-  { href: '#work', key: 'work' },
-  { href: '#approach', key: 'approach' },
-  { href: '#experience', key: 'experience' },
-  { href: '#contact', key: 'contact' },
+  { href: '/#work', key: 'work' },
+  { href: '/#approach', key: 'approach' },
+  { href: '/#experience', key: 'experience' },
+  { href: '/#contact', key: 'contact' },
 ] as const
 
 export default function Header() {
@@ -43,15 +44,15 @@ export default function Header() {
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="header-inner">
-        <a className="brand glitch-hover" href="#main" aria-label={t(ui.home)}>
+        <Link className="brand glitch-hover" href="/" aria-label={t(ui.home)}>
           <span aria-hidden="true">Alonso Antúnez</span>
-        </a>
+        </Link>
 
         <nav aria-label={t(ui.navLabel)} className="nav-desktop">
           <ul>
             {links.map((l) => (
               <li key={l.href}>
-                <a href={l.href}>{t(ui.nav[l.key])}</a>
+                <Link href={l.href}>{t(ui.nav[l.key])}</Link>
               </li>
             ))}
           </ul>
@@ -100,9 +101,9 @@ export default function Header() {
             <ul>
               {links.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} onClick={() => setOpen(false)}>
+                  <Link href={l.href} onClick={() => setOpen(false)}>
                     {t(ui.nav[l.key])}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
