@@ -2,7 +2,7 @@
  * "Signal" image layer. One fixed WebGL canvas sits behind the page and draws every registered
  * project image exactly where its <img> is, so the HTML stays the source of truth (alt text,
  * layout, lazy loading) while the pixels get the effect:
- *   - a glitch reveal the first time an image enters the screen,
+ *   - a soft reveal the first time an image enters the screen (colour channels converge),
  *   - RGB split and a slight bend that follow scroll speed,
  *   - a lens ripple and chromatic aberration around the pointer on hover.
  * It is only created when full motion is allowed and WebGL works; otherwise the plain images show.
@@ -36,8 +36,6 @@ uniform float uReveal;
 uniform float uVel;
 varying vec2 vUv;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-
 vec2 cover(vec2 uv) {
   float rs = uSize.x / uSize.y;
   float ri = uTexSize.x / uTexSize.y;
@@ -56,30 +54,22 @@ void main() {
   vec2 dirM = dist > 0.0001 ? d / dist : vec2(1.0, 0.0);
   float ripple = sin(dist * 26.0 - uTime * 3.2) * exp(-dist * 4.5) * 0.007 * uHover;
   uv += dirM * ripple;
-  uv = (uv - 0.5) * (1.0 - 0.035 * uHover) + 0.5;
+  uv = (uv - 0.5) * (1.0 - 0.035 * uHover - 0.04 * (1.0 - uReveal)) + 0.5;
 
-  // Reveal: horizontal bands jump sideways while the signal locks in.
+  // Reveal: no glitch bands, just the colour channels converging as the image settles.
   float glitch = 1.0 - uReveal;
-  float band = floor(vUv.y * 28.0);
-  float n = hash(vec2(band, floor(uTime * 14.0)));
-  uv.x += (n - 0.5) * 0.14 * glitch * step(0.62, n);
 
   // Chromatic aberration: always a hair, more with speed, hover and the reveal.
-  float split = 0.0015 + abs(uVel) * 0.018 + uHover * 0.010 * exp(-dist * 2.2) + glitch * 0.028;
+  float split = 0.0015 + abs(uVel) * 0.018 + uHover * 0.010 * exp(-dist * 2.2) + glitch * 0.02;
   vec2 dir = normalize(mix(vec2(1.0, 0.0), dirM, uHover * 0.65) + vec2(0.0, uVel * 0.8));
   float r = texture2D(uTex, cover(uv + dir * split)).r;
   float g = texture2D(uTex, cover(uv)).g;
   float b = texture2D(uTex, cover(uv - dir * split)).b;
   vec3 col = vec3(r, g, b);
 
-  // Wipe from the top with a blocky, noisy edge and a cyan scan line on it.
-  float bn = hash(vec2(floor(vUv.x * 14.0), floor(vUv.y * 28.0))) * 0.14;
-  float front = uReveal * 1.2;
-  float y = vUv.y + bn;
-  float mask = step(y, front);
-  float line = smoothstep(0.035, 0.0, abs(y - front)) * glitch;
-  col += vec3(0.24, 0.95, 1.0) * line * 0.9;
-  mask = max(mask, line);
+  // A soft wipe from the top, with a slight lift in from 4% zoom.
+  float front = uReveal * 1.25;
+  float mask = 1.0 - smoothstep(front - 0.25, front, vUv.y);
 
   gl_FragColor = vec4(col * mask, mask);
 }`
