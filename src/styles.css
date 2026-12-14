@@ -261,8 +261,6 @@ section:focus {
 
 .site-header.is-scrolled {
   background: rgba(9, 10, 12, 0.97);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border-bottom-color: var(--line-on-ink);
 }
 
@@ -1253,6 +1251,8 @@ body {
   inset: 0;
   z-index: 70;
   pointer-events: none;
+  /* Its own layer, painted once: it never changes. */
+  transform: translateZ(0);
   background:
     repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px),
     radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.45));
@@ -1496,32 +1496,6 @@ body {
   60%, 100% { clip-path: inset(0 0 0 0); filter: none; }
 }
 
-/* ---------- HUD corner brackets on project frames ---------- */
-.hud-frame::after {
-  content: '';
-  position: absolute;
-  inset: 12px;
-  z-index: 2;
-  pointer-events: none;
-  --c: var(--accent);
-  --l: 18px;
-  background:
-    linear-gradient(var(--c), var(--c)) top left / var(--l) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) top left / 1px var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / var(--l) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) top right / 1px var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l) no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l) no-repeat;
-  opacity: 0.8;
-  transition: inset 0.4s var(--ease), opacity 0.4s var(--ease);
-}
-
-.case:hover .hud-frame::after {
-  inset: 20px;
-  opacity: 1;
-}
 
 .case-media {
   border: 1px solid var(--line-on-ink);
@@ -1615,8 +1589,7 @@ html[data-motion='off'] .marquee-toggle {
 
 @media (forced-colors: active) {
   .scanlines,
-  .hero::before,
-  .hud-frame::after {
+  .hero::before {
     display: none;
   }
   .marquee-track li:nth-child(even) {
@@ -1822,9 +1795,6 @@ html[data-motion='off'] .marquee-toggle {
   100% { clip-path: inset(0 0 0 0); filter: none; }
 }
 
-.case:hover .hud-frame::after {
-  --c: var(--pink);
-}
 
 .btn-ghost:hover {
   background: var(--pink);
@@ -1855,6 +1825,42 @@ html[data-motion='off'] .marquee-toggle {
 /* ---------- Intro ---------- */
 .intro {
   height: 200vh;
+}
+
+/* Chromatic split of the intro title: three tinted copies that slide apart on scroll. */
+.interlude-title {
+  position: relative;
+}
+
+.it-main {
+  position: relative;
+  text-shadow: none;
+}
+
+.it-ghost {
+  position: absolute;
+  inset: 0;
+  text-shadow: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.it-pink {
+  color: rgba(255, 79, 216, 0.65);
+}
+
+.it-cyan {
+  color: rgba(62, 242, 255, 0.65);
+}
+
+.it-blue {
+  color: rgba(77, 124, 255, 0.35);
+}
+
+@media (forced-colors: active) {
+  .it-ghost {
+    display: none;
+  }
 }
 
 .intro .interlude-near {
@@ -2579,5 +2585,25 @@ html[data-motion='off'] .marquee-toggle {
   .case-media[data-gl='on'] img,
   .cp-next-link[data-gl='on'] img {
     opacity: 1;
+  }
+}
+
+/* ---------- Responsive pictures ---------- */
+.case-media picture,
+.cp-next-link picture,
+.more-preview picture {
+  display: contents;
+}
+
+/* Without the WebGL layer, the same art direction in CSS: monochrome at rest, colour on hover. */
+@media (hover: hover) and (pointer: fine) {
+  .case .case-media:not([data-gl='on']) img,
+  .cp-next-link:not([data-gl='on']) img {
+    filter: grayscale(1) brightness(0.85) contrast(1.05);
+  }
+  .case:hover .case-media:not([data-gl='on']) img,
+  .cp-next-link:not([data-gl='on']):hover img,
+  .cp-next-link:not([data-gl='on']):focus-visible img {
+    filter: none;
   }
 }

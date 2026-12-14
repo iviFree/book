@@ -79,15 +79,19 @@ function Page({ full }: { full: boolean }) {
   const view: Route = valid ? route : { name: 'notfound' }
   const key = routeKey(view)
 
-  // Title per page.
+  // Title and description per page (the built HTML already carries them for link previews).
   useEffect(() => {
     const base = lang === 'es' ? 'Alonso Antúnez · Ingeniero de accesibilidad y UX' : 'Alonso Antúnez · Accessibility UX Engineer'
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    let description = t(ui.metaDescription)
     if (view.name === 'case') {
       const c = cases.find((x) => x.id === view.id)!
       document.title = `${caseClient(c, lang)} · ${t(ui.caseLabel)} · Alonso Antúnez`
+      description = t(c.summary)
     } else if (view.name === 'notfound') {
       document.title = `404 · ${t(ui.notFoundTitle)} · Alonso Antúnez`
     } else document.title = base
+    if (meta) meta.content = description
   }, [key, lang]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // After every page swap: put the scroll where it belongs and move focus to the new page.

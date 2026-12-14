@@ -41,10 +41,9 @@ export default function Intro() {
   const blur = useTransform(p, [0.4, 0.9], reduce ? ['blur(0px)', 'blur(0px)'] : ['blur(0px)', 'blur(6px)'])
   // Chromatic aberration grows as you scroll: pink and cyan drift apart, a touch of blue below.
   const split = useTransform(p, [0, 0.8], reduce ? [0, 0] : [0.6, 9])
-  const textShadow = useTransform(
-    split,
-    (d) => `${-d}px 0 rgba(255, 79, 216, 0.65), ${d}px 0 rgba(62, 242, 255, 0.65), 0 ${d * 0.4}px rgba(77, 124, 255, 0.35)`,
-  )
+  // Drawn as moving copies rather than an animated text-shadow, so the browser only moves layers.
+  const splitL = useTransform(split, (d) => -d)
+  const splitY = useTransform(split, (d) => d * 0.4)
   const cueOpacity = useTransform(p, [0, 0.15], [1, 0])
 
   // Remove the intro once it has fully left the viewport, and keep the content where it was.
@@ -121,9 +120,18 @@ export default function Intro() {
           <p className="label">
             <Scramble text={t(ui.introLabel)} />
           </p>
-          <motion.p id="intro-title" className="interlude-title" style={{ textShadow }}>
-            {t(ui.introTitle)}
-          </motion.p>
+          <p id="intro-title" className="interlude-title">
+            <motion.span className="it-ghost it-pink" aria-hidden="true" style={{ x: splitL }}>
+              {t(ui.introTitle)}
+            </motion.span>
+            <motion.span className="it-ghost it-cyan" aria-hidden="true" style={{ x: split }}>
+              {t(ui.introTitle)}
+            </motion.span>
+            <motion.span className="it-ghost it-blue" aria-hidden="true" style={{ y: splitY }}>
+              {t(ui.introTitle)}
+            </motion.span>
+            <span className="it-main">{t(ui.introTitle)}</span>
+          </p>
           <p className="lead">{t(ui.introBody)}</p>
         </motion.div>
 

@@ -17,6 +17,10 @@ export const ui = {
   langShort: { en: 'ES', es: 'EN' },
   home: { en: 'Alonso Antúnez, home', es: 'Alonso Antúnez, inicio' },
   motionToggle: { en: 'Motion', es: 'Movimiento' },
+  metaDescription: {
+    en: 'Alonso Antúnez is an Accessibility UX Engineer at Thomson Reuters and front-end developer in Mexico City. 15+ years designing and building inclusive web experiences.',
+    es: 'Alonso Antúnez es ingeniero de accesibilidad y UX en Thomson Reuters y desarrollador front-end en la Ciudad de México. Más de 15 años diseñando y construyendo experiencias web inclusivas.',
+  },
 
   heroEyebrow: { en: 'Accessibility UX Engineer · Mexico City', es: 'Ingeniero de accesibilidad y UX · Ciudad de México' },
   heroTitle: {

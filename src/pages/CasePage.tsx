@@ -9,6 +9,7 @@ import Kinetic from '../components/Kinetic'
 import Reveal from '../components/Reveal'
 import Scramble from '../components/Scramble'
 import Contact from '../components/Contact'
+import { imageSet } from '../media'
 
 function NextCase({ c }: { c: Case }) {
   const { t, lang } = useLang()
@@ -19,7 +20,22 @@ function NextCase({ c }: { c: Case }) {
   return (
     <nav className="cp-next container" aria-label={t(ui.nextProject)}>
       <Link ref={frame} href={`/work/${c.id}`} className="cp-next-link" data-cursor={t(ui.cursorView)}>
-        {c.img && <img ref={img} src={c.img} alt="" loading="lazy" decoding="async" width={1600} height={1235} />}
+        {c.img && (
+          <picture>
+            <source type="image/avif" srcSet={imageSet(c.img).avif} sizes="100vw" />
+            <img
+              ref={img}
+              src={c.img}
+              srcSet={imageSet(c.img).webp}
+              sizes="100vw"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              width={1600}
+              height={1235}
+            />
+          </picture>
+        )}
         <span className="cp-next-shade" aria-hidden="true" />
         <span className="cp-next-label">{t(ui.nextProject)}</span>
         <span className="cp-next-title">{client}</span>
@@ -83,17 +99,23 @@ export default function CasePage({ id }: { id: string }) {
         </header>
 
         <div className="container">
-          <div ref={frame} className="case-media hud-frame cp-media">
+          <div ref={frame} className="case-media cp-media" data-signal="color">
             {c.img && c.alt ? (
-              <motion.img
-                ref={img}
-                src={c.img}
-                alt={t(c.alt)}
-                decoding="async"
-                width={1600}
-                height={1235}
-                style={{ y, scale: 1.16 }}
-              />
+              <picture>
+                <source type="image/avif" srcSet={imageSet(c.img).avif} sizes="(max-width: 860px) 110vw, 100vw" />
+                <motion.img
+                  ref={img}
+                  src={c.img}
+                  srcSet={imageSet(c.img).webp}
+                  sizes="(max-width: 860px) 110vw, 100vw"
+                  alt={t(c.alt)}
+                  decoding="async"
+                  fetchPriority="high"
+                  width={1600}
+                  height={1235}
+                  style={{ y, scale: 1.16 }}
+                />
+              </picture>
             ) : c.visual ? (
               <div className="case-visual">
                 <span className="case-visual-big">{c.visual.big}</span>

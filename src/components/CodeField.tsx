@@ -100,13 +100,76 @@ export default function CodeField({
 
     let w = 0
     let h = 0
+    let dpr = 1
     let cols: Col[] = []
     let raf = 0
     let visible = false
     let last = performance.now()
+    let lastDraw = 0
+    const FONT = '"Geist Mono Variable", ui-monospace, monospace'
+
+    // Text is drawn once into small sprites and then blitted: fillText and shadowBlur on every
+    // frame were what made scrolling through the intro stutter.
+    const rest = new Map<string, HTMLCanvasElement>()
+    const lit = new Map<string, HTMLCanvasElement>()
+    const PAD = 14
+    const sprite = (text: string, size: number, color?: RGB) => {
+      const c = document.createElement('canvas')
+      const g = c.getContext('2d')!
+      g.font = `${size}px ${FONT}`
+      const tw = Math.ceil(g.measureText(text).width) + PAD * 2
+      const th = Math.ceil(size * 1.5) + PAD * 2
+      c.width = Math.ceil(tw * dpr)
+      c.height = Math.ceil(th * dpr)
+      g.scale(dpr, dpr)
+      g.font = `${size}px ${FONT}`
+      const by = PAD + size
+      if (color) {
+        const [r, gg, b] = color
+        // Chromatic ghosts: pink to the left, cyan to the right, then the glowing line.
+        g.fillStyle = 'rgba(255, 79, 216, 0.35)'
+        g.fillText(text, PAD - 1.5, by)
+        g.fillStyle = 'rgba(62, 242, 255, 0.35)'
+        g.fillText(text, PAD + 1.5, by)
+        g.shadowColor = `rgba(${r}, ${gg}, ${b}, 0.9)`
+        g.shadowBlur = 12
+        g.fillStyle = `rgb(${r}, ${gg}, ${b})`
+      } else {
+        g.fillStyle = 'rgb(160, 220, 228)'
+      }
+      g.fillText(text, PAD, by)
+      return c
+    }
+    const getRest = (text: string, size: number) => {
+      const k = size + '|' + text
+      let c = rest.get(k)
+      if (!c) rest.set(k, (c = sprite(text, size)))
+      return c
+    }
+    const getLit = (text: string, size: number, color: RGB) => {
+      const k = size + '|' + color.join(',') + '|' + text
+      let c = lit.get(k)
+      if (c) {
+        // Keep recently used sprites at the end so the oldest are dropped first.
+        lit.delete(k)
+        lit.set(k, c)
+        return c
+      }
+      c = sprite(text, size, color)
+      lit.set(k, c)
+      if (lit.size > 90) lit.delete(lit.keys().next().value!)
+      return c
+    }
+    const blit = (c: HTMLCanvasElement, x: number, y: number, size: number) =>
+      ctx.drawImage(c, x - PAD, y - size - PAD, c.width / dpr, c.height / dpr)
 
     const build = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const nextDpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      if (nextDpr !== dpr) {
+        rest.clear()
+        lit.clear()
+      }
+      dpr = nextDpr
       w = canvas.clientWidth
       h = canvas.clientHeight
       canvas.width = Math.round(w * dpr)
@@ -117,7 +180,7 @@ export default function CodeField({
       const count = Math.max(2, Math.ceil(w / colWidth) + 1)
       cols = Array.from({ length: count }, (_, i) => {
         const depth = Math.random() // 0 = far, 1 = near
-        const size = baseSize + depth * 4
+        const size = Math.round(baseSize + depth * 4)
         const gap = size * 2.1
         const lines: Line[] = []
         for (let y = -Math.random() * gap * 4; y < h + gap; y += gap * (1 + Math.round(Math.random() * 1.5))) {
@@ -141,8 +204,6 @@ export default function CodeField({
     const draw = (dt: number) => {
       ctx.clearRect(0, 0, w, h)
       for (const c of cols) {
-        ctx.font = `${c.size}px "Geist Mono Variable", ui-monospace, monospace`
-
         // Scan pulse: travels down the column and lights each line it crosses.
         if (dt > 0 && c.pulse === null && Math.random() < pulseRate * dt) {
           c.pulse = -c.gap
@@ -164,25 +225,27 @@ export default function CodeField({
             l.hot = 0.85
             l.color = c.pulseColor
           }
-          let text = l.text
+          if (l.y < -c.gap * 2 || l.y > h + c.gap * 2) continue
+
           if (l.hot > 0) {
-            const [r, g, b] = l.color ?? HOT[0]
-            const a = Math.min(1, c.alpha + 0.6 * l.hot)
-            if (l.hot > 0.75 && Math.random() < 0.18) text = corrupt(l.text)
-            // Chromatic ghosts: pink to the left, cyan to the right.
-            ctx.shadowBlur = 0
-            ctx.fillStyle = `rgba(255, 79, 216, ${0.35 * l.hot})`
-            ctx.fillText(text, c.x - 1.5, l.y)
-            ctx.fillStyle = `rgba(62, 242, 255, ${0.35 * l.hot})`
-            ctx.fillText(text, c.x + 1.5, l.y)
-            ctx.shadowColor = `rgba(${r}, ${g}, ${b}, 0.9)`
-            ctx.shadowBlur = 12 * l.hot
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${a})`
+            const color = l.color ?? HOT[0]
+            if (l.hot > 0.75 && Math.random() < 0.18) {
+              // A brief corrupted frame: drawn directly, it changes every time.
+              const [r, g, b] = color
+              ctx.font = `${c.size}px ${FONT}`
+              ctx.globalAlpha = 1
+              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${Math.min(1, c.alpha + 0.6 * l.hot)})`
+              ctx.fillText(corrupt(l.text), c.x, l.y)
+              continue
+            }
+            ctx.globalAlpha = c.alpha * (1 - l.hot)
+            if (ctx.globalAlpha > 0.01) blit(getRest(l.text, c.size), c.x, l.y, c.size)
+            ctx.globalAlpha = Math.min(1, l.hot * 0.95)
+            blit(getLit(l.text, c.size, color), c.x, l.y, c.size)
           } else {
-            ctx.shadowBlur = 0
-            ctx.fillStyle = `rgba(160, 220, 228, ${c.alpha})`
+            ctx.globalAlpha = c.alpha
+            blit(getRest(l.text, c.size), c.x, l.y, c.size)
           }
-          ctx.fillText(text, c.x, l.y)
         }
 
         // Recycle lines that left the canvas, keeping the list ordered top to bottom.
@@ -202,14 +265,17 @@ export default function CodeField({
           }
         }
       }
-      ctx.shadowBlur = 0
+      ctx.globalAlpha = 1
     }
 
+    // The drift is slow, so 30 frames a second look the same and leave room for scrolling.
     const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000)
+      raf = requestAnimationFrame(loop)
+      if (now - lastDraw < 31) return
+      lastDraw = now
+      const dt = Math.min(0.08, (now - last) / 1000)
       last = now
       draw(dt)
-      raf = requestAnimationFrame(loop)
     }
 
     const start = () => {
@@ -239,7 +305,11 @@ export default function CodeField({
     ro.observe(canvas)
 
     // Fonts load async; redraw once they're ready so the first frame uses the mono font.
-    document.fonts?.ready.then(() => draw(0))
+    document.fonts?.ready.then(() => {
+      rest.clear()
+      lit.clear()
+      draw(0)
+    })
 
     return () => {
       stop()

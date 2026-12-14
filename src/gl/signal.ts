@@ -4,7 +4,10 @@
  * layout, lazy loading) while the pixels get the effect:
  *   - a soft reveal the first time an image enters the screen (colour channels converge),
  *   - RGB split and a slight bend that follow scroll speed,
- *   - a lens ripple and chromatic aberration around the pointer on hover.
+ *   - a lens ripple and chromatic aberration around the pointer on hover,
+ *   - a cool monochrome grade at rest that blooms into full colour on hover (or, on touch
+ *     screens, while the image crosses the middle of the screen). Frames marked
+ *     data-signal="color" stay in colour.
  * It is only created when full motion is allowed and WebGL works; otherwise the plain images show.
  */
 import { addTicker } from '../smooth'
@@ -34,6 +37,7 @@ uniform float uTime;
 uniform float uHover;
 uniform float uReveal;
 uniform float uVel;
+uniform float uColor;
 varying vec2 vUv;
 
 vec2 cover(vec2 uv) {
@@ -67,6 +71,13 @@ void main() {
   float b = texture2D(uTex, cover(uv - dir * split)).b;
   vec3 col = vec3(r, g, b);
 
+  // Art direction: every project rests as the same cool monochrome plate, so bright and
+  // dark mockups sit together on the black page; colour comes back with attention.
+  float lum = dot(col, vec3(0.299, 0.587, 0.114));
+  lum = smoothstep(0.02, 0.98, lum);
+  vec3 mono = mix(vec3(0.03, 0.035, 0.045), vec3(0.62, 0.67, 0.7), lum);
+  col = mix(mono, col, uColor);
+
   // A soft wipe from the top, with a slight lift in from 4% zoom.
   float front = uReveal * 1.25;
   float mask = 1.0 - smoothstep(front - 0.25, front, vUv.y);
@@ -83,6 +94,9 @@ type Item = {
   mouse: [number, number]
   revealStart: number | null
   onLoad: () => void
+  visible: boolean
+  color: number
+  keep: boolean
 }
 
 const SEG = 24
@@ -101,6 +115,19 @@ export class Signal {
   private px = -1
   private py = -1
   private lost = false
+  private canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  private drew = false
+  // Only frames near the viewport are measured and drawn each frame.
+  private io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        const it = this.byFrame.get(e.target)
+        if (it) it.visible = e.isIntersecting
+      }
+    },
+    { rootMargin: '25% 0px' },
+  )
+  private byFrame = new Map<Element, Item>()
 
   constructor(private canvas: HTMLCanvasElement) {
     const gl = canvas.getContext('webgl', {
@@ -115,7 +142,7 @@ export class Signal {
     this.gl = gl
     this.prog = this.program(VERT, FRAG)
     gl.useProgram(this.prog)
-    for (const name of ['uRect', 'uView', 'uVel', 'uTex', 'uTexSize', 'uSize', 'uMouse', 'uTime', 'uHover', 'uReveal']) {
+    for (const name of ['uRect', 'uView', 'uVel', 'uTex', 'uTexSize', 'uSize', 'uMouse', 'uTime', 'uHover', 'uReveal', 'uColor']) {
       this.u[name] = gl.getUniformLocation(this.prog, name)
     }
 
@@ -193,11 +220,14 @@ export class Signal {
   }
 
   add(img: HTMLImageElement, frame: HTMLElement) {
-    const item: Item = { img, frame, tex: null, size: [1, 1], hover: 0, mouse: [0.5, 0.5], revealStart: null, onLoad: () => {} }
+    const item: Item = { img, frame, tex: null, size: [1, 1], hover: 0, mouse: [0.5, 0.5], revealStart: null, onLoad: () => {}, visible: false, color: 0, keep: frame.dataset.signal === 'color' }
+    if (item.keep) item.color = 1
     item.onLoad = () => this.upload(item)
     if (img.complete && img.naturalWidth) this.upload(item)
     else img.addEventListener('load', item.onLoad, { once: true })
     this.items.add(item)
+    this.byFrame.set(frame, item)
+    this.io.observe(frame)
     return () => this.remove(item)
   }
 
@@ -225,6 +255,8 @@ export class Signal {
     item.img.removeEventListener('load', item.onLoad)
     if (item.tex) this.gl.deleteTexture(item.tex)
     delete item.frame.dataset.gl
+    this.io.unobserve(item.frame)
+    this.byFrame.delete(item.frame)
     this.items.delete(item)
   }
 
@@ -241,6 +273,20 @@ export class Signal {
     this.lastY = y
     this.vel += (Math.max(-1, Math.min(1, raw / 4000)) - this.vel) * 0.12
 
+    // Nothing near the viewport: clear once, then leave the canvas alone.
+    let any = false
+    for (const it of this.items) if (it.visible && it.tex) any = true
+    if (!any) {
+      if (this.drew) {
+        gl.scissor(0, 0, this.canvas.width, this.canvas.height)
+        gl.clearColor(0, 0, 0, 0)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        this.drew = false
+      }
+      return
+    }
+    this.drew = true
+
     const vw = window.innerWidth
     const vh = window.innerHeight
     if (Math.round(vh * this.dpr) !== this.canvas.height || Math.round(vw * this.dpr) !== this.canvas.width) this.resize()
@@ -253,7 +299,7 @@ export class Signal {
     gl.uniform1f(this.u.uVel, this.vel)
 
     for (const it of this.items) {
-      if (!it.tex) continue
+      if (!it.tex || !it.visible) continue
       const fr = it.frame.getBoundingClientRect()
       if (fr.bottom < 0 || fr.top > vh || fr.width === 0) continue
 
@@ -263,6 +309,15 @@ export class Signal {
 
       const inside = this.px >= fr.left && this.px <= fr.right && this.py >= fr.top && this.py <= fr.bottom
       it.hover += ((inside ? 1 : 0) - it.hover) * 0.08
+      if (!it.keep) {
+        let want = inside ? 1 : 0
+        if (!this.canHover) {
+          // Touch: colour while the frame's centre is in the middle band of the screen.
+          const c = (fr.top + fr.bottom) / 2 / vh
+          want = 1 - Math.min(1, Math.max(0, (Math.abs(c - 0.5) - 0.18) / 0.14))
+        }
+        it.color += (want - it.color) * 0.06
+      }
       const ir = it.img.getBoundingClientRect()
       if (inside) {
         const mx = (this.px - ir.left) / ir.width
@@ -290,6 +345,7 @@ export class Signal {
       gl.uniform2f(this.u.uMouse, it.mouse[0], it.mouse[1])
       gl.uniform1f(this.u.uHover, it.hover)
       gl.uniform1f(this.u.uReveal, eased)
+      gl.uniform1f(this.u.uColor, it.color)
       gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_SHORT, 0)
     }
   }
@@ -300,6 +356,7 @@ export class Signal {
     window.removeEventListener('pointermove', this.onPointer)
     this.canvas.removeEventListener('webglcontextlost', this.onLost)
     for (const it of [...this.items]) this.remove(it)
+    this.io.disconnect()
     this.gl.getExtension('WEBGL_lose_context')?.loseContext()
   }
 }

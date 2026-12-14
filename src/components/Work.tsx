@@ -7,8 +7,11 @@ import { useFullMotion } from '../motionPref'
 import { useSignalImage } from '../gl/SignalLayer'
 import Reveal from './Reveal'
 import Scramble from './Scramble'
+import { imageSet } from '../media'
 
 const ease = [0.22, 1, 0.36, 1] as const
+// The image is drawn 18% larger for the parallax.
+const SIZES = '(max-width: 860px) 110vw, 70vw'
 
 export function caseClient(c: Case, lang: string) {
   return c.id === 'gov' && lang === 'es' ? govClientEs : c.client
@@ -37,7 +40,7 @@ function CaseItem({ c, index }: { c: Case; index: number }) {
       {/* Mouse shortcut to the case; keyboard and screen reader users get the real link below. */}
       <motion.div
         ref={figRef}
-        className="case-media hud-frame"
+        className="case-media"
         data-cursor={t(ui.cursorView)}
         onClick={() => navigate(href)}
         // With full motion the WebGL layer does the reveal; this is the fallback.
@@ -47,16 +50,21 @@ function CaseItem({ c, index }: { c: Case; index: number }) {
         transition={{ duration: 1.2, ease }}
       >
         {c.img && c.alt ? (
-          <motion.img
-            ref={imgRef}
-            src={c.img}
-            alt={t(c.alt)}
-            loading={index < 2 ? 'eager' : 'lazy'}
-            decoding="async"
-            width={1600}
-            height={1235}
-            style={{ y, scale: 1.18 }}
-          />
+          <picture>
+            <source type="image/avif" srcSet={imageSet(c.img).avif} sizes={SIZES} />
+            <motion.img
+              ref={imgRef}
+              src={c.img}
+              srcSet={imageSet(c.img).webp}
+              sizes={SIZES}
+              alt={t(c.alt)}
+              loading={index < 2 ? 'eager' : 'lazy'}
+              decoding="async"
+              width={1600}
+              height={1235}
+              style={{ y, scale: 1.18 }}
+            />
+          </picture>
         ) : c.visual ? (
           // Typographic panel for projects without screenshots yet.
           <div className="case-visual">
