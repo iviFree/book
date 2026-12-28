@@ -9,7 +9,11 @@
 }
 /* On touch the page always comes to rest on a whole project. With a mouse, see settle.ts. */
 @media (pointer: coarse) { :root:has(.after):not([data-glass='off']) { scroll-snap-type: y mandatory; } }
-.after, main:has(.after) + .contact { scroll-snap-align: start; }
+/* One snap area runs from the last project to the end of the page. It is taller than the screen,
+   so the browser stops at its start and lets everything after it scroll freely. */
+.page { position: relative; }
+.free { position: absolute; z-index: -1; top: var(--free, 100%); bottom: 0; left: 0; width: 1px; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+#work .pane:last-child { scroll-snap-align: none; }
 main:has(.after) + .contact { min-height: calc(100lvh - var(--bar)); }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--paper); color: var(--text); font: 400 1.0625rem/1.55 'Mona Sans Variable', system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
@@ -56,7 +60,7 @@ main:focus, section:focus, div:focus, footer:focus, h1:focus { outline: none; }
 .whole::after { content: ''; position: absolute; inset: 0; }
 .whole:focus-visible { outline-color: var(--ink); }
 .flat img { width: 1px; height: 1px; position: absolute; clip-path: inset(50%); }
-[data-glass='off'] :is(.track, .hint) { display: none; }
+[data-glass='off'] :is(.track, .hint, .free) { display: none; }
 [data-glass='off'] .flat img { position: static; clip-path: none; width: min(100%, 860px); height: auto; margin-bottom: 24px; }
 [data-glass='off'] .pane:not(.hero) .words { width: min(100%, 44rem); }
 

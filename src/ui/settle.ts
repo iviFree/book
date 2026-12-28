@@ -11,7 +11,7 @@ export function settle(root: HTMLElement, still: () => boolean) {
     if (document.documentElement.dataset.glass === 'off') return
     const bar = document.querySelector('.top')!.clientHeight
     const tops = [...root.querySelectorAll('.pane')].map((p) => p.getBoundingClientRect().top - bar)
-    tops.push(root.getBoundingClientRect().bottom - bar)
+    // From the last project on, scrolling is free.
     const i = tops.filter((t) => t <= 1).length - 1
     if (i < 0 || i === tops.length - 1 || Math.abs(tops[i]) < 2) return
     const part = -tops[i] / (tops[i + 1] - tops[i])

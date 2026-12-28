@@ -160,6 +160,7 @@ export default function Home() {
         </div>
       </main>
       <Contact />
+      <div className="free" aria-hidden="true" />
     </>
   )
 }
