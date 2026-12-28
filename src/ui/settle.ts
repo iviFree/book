@@ -44,7 +44,9 @@ export function settle(root: HTMLElement, still: () => boolean) {
   const onScroll = () => {
     if (window.scrollY !== last) down = window.scrollY > last
     last = window.scrollY
-    if (root.dataset.glass === 'off' || tops()[panes.length - 1] < -4) snap(false)
+    // Above the top the page is only bouncing back: that is not a move towards the first project.
+    if (window.scrollY <= 0) down = false
+    if (window.scrollY < 0 || root.dataset.glass === 'off' || tops()[panes.length - 1] < -4) snap(false)
     if (!byEvent) later()
   }
   let from = 0
@@ -55,7 +57,9 @@ export function settle(root: HTMLElement, still: () => boolean) {
   }
 
   // Resting on the last project, a pull towards the others brings snapping back; a push down stays free.
+  // At the very top, a pull to refresh must not be snapped at all.
   const onPull = (e: TouchEvent) => {
+    if (window.scrollY <= 0) return snap(root.dataset.glass !== 'off' && e.touches[0].clientY <= from)
     if (html.dataset.snap === 'off' && e.touches[0].clientY > from + 2 && Math.abs(tops()[panes.length - 1]) <= 4) snap(true)
   }
   // Moving focus to something below the projects must not be pulled back either.

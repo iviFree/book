@@ -11,6 +11,26 @@ export function parse(pathname: string): Route {
   return m ? { name: 'case', id: m[1] } : { name: 'notfound' }
 }
 
+/** A reload stays where the reader was. Only a fresh visit goes to the #id in the address. */
+function arrival() {
+  const { hash, pathname } = window.location
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    const [path, y] = JSON.parse(sessionStorage.getItem('place') ?? '[]') as [string?, number?]
+    if (nav?.type === 'reload' && path === pathname) return `@${Math.max(0, y ?? 0)}`
+  } catch {
+    /* storage can be blocked */
+  }
+  return hash || null
+}
+window.addEventListener('pagehide', () => {
+  try {
+    sessionStorage.setItem('place', JSON.stringify([window.location.pathname, window.scrollY]))
+  } catch {
+    /* storage can be blocked */
+  }
+})
+
 type RouterValue = {
   route: Route
   /** Navigate to an internal URL, e.g. "/work/palacio" or "/#contact". */
@@ -22,7 +42,12 @@ const RouterContext = createContext<RouterValue | null>(null)
 
 export function RouterProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<Route>(() => parse(window.location.pathname))
-  const pending = useRef<string | null>(window.location.hash || null)
+  const pending = useRef<string | null>(null)
+  const arrived = useRef(false)
+  if (!arrived.current) {
+    arrived.current = true
+    pending.current = arrival()
+  }
   const current = useRef(route)
   const homeScroll = useRef(0)
 
