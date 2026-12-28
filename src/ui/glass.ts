@@ -199,8 +199,6 @@ export class Glass {
       if (s.offsetHeight > h * 1.08 || top < 0.24) room &&= w >= 900 && s.offsetHeight <= h * 1.08
       return top
     })
-    const end = this.sections[this.sections.length - 1].getBoundingClientRect().top + window.scrollY
-    document.documentElement.style.setProperty('--free', `${end}px`)
     document.documentElement.dataset.glass = room ? 'on' : 'off'
     this.wake()
   }

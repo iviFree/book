@@ -10,6 +10,8 @@ import Header from './ui/Header'
 
 /** Land on a target and move keyboard focus there. Jumps are instant, so nothing races past on the way. */
 function land(where: string) {
+  // Snapping would pull a jump back to the nearest project; settle.ts turns it on again after landing.
+  if (document.documentElement.dataset.snap) document.documentElement.dataset.snap = 'off'
   if (where.startsWith('@')) {
     window.scrollTo({ top: Number(where.slice(1)), behavior: 'instant' })
     document.getElementById('main')?.focus({ preventScroll: true })
