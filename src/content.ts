@@ -2,7 +2,6 @@ export type Lang = 'en' | 'es'
 type T = Record<Lang, string>
 
 export const EMAIL = 'alonso.antun@gmail.com'
-export const GITHUB = 'https://github.com/iviFree'
 
 export const ui = {
   skip: { en: 'Skip to content', es: 'Saltar al contenido' },
@@ -16,7 +15,6 @@ export const ui = {
   langSwitch: { en: 'Ver en español', es: 'View in English' },
   langShort: { en: 'ES', es: 'EN' },
   home: { en: 'Alonso Antúnez, home', es: 'Alonso Antúnez, inicio' },
-  motionToggle: { en: 'Motion', es: 'Movimiento' },
   metaDescription: {
     en: 'Alonso Antúnez is an Accessibility UX Engineer at Thomson Reuters and front-end developer in Mexico City. 15+ years designing and building inclusive web experiences.',
     es: 'Alonso Antúnez es ingeniero de accesibilidad y UX en Thomson Reuters y desarrollador front-end en la Ciudad de México. Más de 15 años diseñando y construyendo experiencias web inclusivas.',
@@ -28,16 +26,12 @@ export const ui = {
     es: 'Construyo productos digitales que se sienten como tu marca y funcionan para todas las personas.',
   },
   heroBody: {
-    en: "Accessibility UX Engineer at Thomson Reuters, with a Master's in Software Development Management. For more than 15 years I've brought together brand research, UX/UI and engineering for Totalplay, Google, TikTok LIVE and El Palacio de Hierro, with AI built into how I work.",
-    es: 'Ingeniero de accesibilidad y UX en Thomson Reuters, con maestría en Dirección de Desarrollo de Software. Desde hace más de 15 años uno investigación de marca, UX/UI e ingeniería para Totalplay, Google, TikTok LIVE y El Palacio de Hierro, con la IA integrada a mi forma de trabajar.',
+    en: "Accessibility UX Engineer at Thomson Reuters, with a Master's in Software Development Management. For more than 15 years I've brought together brand research, UX/UI and engineering for Totalplay, Google, TikTok LIVE and El Palacio de Hierro.",
+    es: 'Ingeniero de accesibilidad y UX en Thomson Reuters, con maestría en Dirección de Desarrollo de Software. Desde hace más de 15 años uno investigación de marca, UX/UI e ingeniería para Totalplay, Google, TikTok LIVE y El Palacio de Hierro.',
   },
   heroCtaWork: { en: 'See my work', es: 'Ver proyectos' },
   heroCtaContact: { en: "Let's talk", es: 'Hablemos' },
-  heroBig: { en: 'Accessible', es: 'Accesible' },
 
-  marqueeLabel: { en: 'Brands I have worked with', es: 'Marcas con las que he trabajado' },
-  pause: { en: 'Pause moving logos', es: 'Pausar logos en movimiento' },
-  play: { en: 'Play moving logos', es: 'Reanudar logos en movimiento' },
 
   nowLabel: { en: 'Now', es: 'Hoy' },
   nowTitle: {
@@ -80,43 +74,27 @@ export const ui = {
   workLabel: { en: 'Selected work', es: 'Proyectos destacados' },
   workTitle: { en: 'Brands, products and the part I played in them.', es: 'Marcas, productos y lo que hice en cada uno.' },
   role: { en: 'Role', es: 'Rol' },
+  with: { en: 'With', es: 'Con' },
   year: { en: 'Year', es: 'Año' },
   stack: { en: 'Stack', es: 'Tecnología' },
   challenge: { en: 'The challenge', es: 'El reto' },
   whatIDid: { en: 'What I did', es: 'Qué hice' },
-  readCase: { en: 'Read the case', es: 'Leer el caso' },
-  closeCase: { en: 'Close the case', es: 'Cerrar el caso' },
   viewCase: { en: 'View the case', es: 'Ver el caso' },
-  cursorView: { en: 'View', es: 'Ver' },
   caseLabel: { en: 'Case study', es: 'Caso de estudio' },
   allWork: { en: 'All work', es: 'Todo el trabajo' },
   nextProject: { en: 'Next project', es: 'Siguiente proyecto' },
   notFoundLabel: { en: 'Error 404', es: 'Error 404' },
-  notFoundTitle: { en: 'Signal lost.', es: 'Señal perdida.' },
+  notFoundTitle: { en: 'This one is out of focus.', es: 'Esto quedó fuera de foco.' },
   notFoundBody: {
-    en: 'This page doesn’t exist, or it moved. Everything else is still on air.',
-    es: 'Esta página no existe o se movió. Todo lo demás sigue al aire.',
+    en: 'The page doesn’t exist, or it moved.',
+    es: 'La página no existe o se movió.',
   },
   notFoundCta: { en: 'Back to home', es: 'Volver al inicio' },
-  bootLines: [
-    'init display :: instrument-sans/wdth',
-    'mount a11y layer :: wcag 2.2 aa',
-    'calibrate signal :: rgb split 1.5px',
-    'load cases :: ok',
-  ],
   visit: { en: 'Visit site', es: 'Ver sitio' },
   opensNew: { en: '(opens in a new tab)', es: '(se abre en otra pestaña)' },
 
   moreLabel: { en: 'More projects', es: 'Más proyectos' },
 
-  introLabel: { en: 'Alonso Antúnez · Portfolio 2026', es: 'Alonso Antúnez · Portafolio 2026' },
-  introTitle: { en: 'Where engineering meets brand.', es: 'Donde la ingeniería se encuentra con la marca.' },
-  introBody: {
-    en: 'Accessibility, UX and software development for products people trust.',
-    es: 'Accesibilidad, UX y desarrollo de software para productos en los que la gente confía.',
-  },
-  scrollCue: { en: 'Scroll to enter', es: 'Desliza para entrar' },
-  skipIntro: { en: 'Skip intro', es: 'Saltar intro' },
 
   approachLabel: { en: 'Approach', es: 'Enfoque' },
   approachTitle: { en: 'Good design is the one nobody gets left out of.', es: 'El buen diseño es el que no deja a nadie fuera.' },
@@ -138,22 +116,22 @@ export const ui = {
     {
       t: { en: 'Motion with consent', es: 'Movimiento con permiso' },
       d: {
-        en: 'Animation should guide, not distract. This site turns off parallax and movement when your system asks for reduced motion, and the Motion switch at the top stops every animation and glitch.',
-        es: 'La animación debe guiar, no distraer. Este sitio apaga el parallax y el movimiento si tu sistema pide reducirlo, y el botón Movimiento de arriba detiene todas las animaciones y glitches.',
+        en: 'Animation should guide, not distract. This site stops moving when your system asks for reduced motion, and you can pause it at any time.',
+        es: 'La animación debe guiar, no distraer. Este sitio deja de moverse si tu sistema pide reducir el movimiento, y puedes pausarlo cuando quieras.',
       },
     },
     {
-      t: { en: 'AI speeds me up; testing keeps it honest', es: 'La IA me acelera; las pruebas lo mantienen honesto' },
+      t: { en: 'Tested by hand', es: 'Probado a mano' },
       d: {
-        en: 'I use AI every day to prototype and build faster, but the logic, the decisions and the accessibility review stay with me: keyboard only, NVDA, VoiceOver, 400% zoom and contrast checks before anything ships.',
-        es: 'Uso IA todos los días para prototipar y construir más rápido, pero la lógica, las decisiones y la revisión de accesibilidad son mías: solo teclado, NVDA, VoiceOver, zoom al 400% y revisión de contraste antes de publicar.',
+        en: 'Keyboard only, NVDA, VoiceOver, 400% zoom and contrast checks before anything ships.',
+        es: 'Solo teclado, NVDA, VoiceOver, zoom al 400% y revisión de contraste antes de publicar.',
       },
     },
   ],
   siteFeaturesLabel: { en: 'Built into this site', es: 'Lo que tiene este sitio' },
   siteFeatures: {
-    en: ['Skip link and landmarks', 'Visible keyboard focus', 'AA colour contrast', 'Reduced-motion support', 'Motion on/off switch', 'Pausable marquee', 'Readable at 400% zoom'],
-    es: ['Enlace para saltar y regiones', 'Foco de teclado visible', 'Contraste AA', 'Respeta "reducir movimiento"', 'Botón para apagar el movimiento', 'Carrusel con pausa', 'Legible con zoom al 400%'],
+    en: ['Skip link and landmarks', 'Visible keyboard focus', 'Motion you can pause', 'Reduced-motion support', 'Text contrast of at least 4.5:1', 'Works without WebGL'],
+    es: ['Enlace para saltar y regiones', 'Foco de teclado visible', 'Movimiento que puedes pausar', 'Respeta "reducir movimiento"', 'Contraste de texto de 4.5:1 o más', 'Funciona sin WebGL'],
   },
 
   capLabel: { en: 'What I do', es: 'Qué hago' },
@@ -179,13 +157,6 @@ export const ui = {
         es: ['HTML semántico y CSS moderno', 'JavaScript y React', 'Sitios responsivos, mobile-first', 'Email en HTML', 'Rendimiento'],
       },
     },
-    {
-      t: { en: 'AI', es: 'IA' },
-      items: {
-        en: ['AI-assisted design and development', 'Rapid prototyping with AI', 'Turning business logic into working tools fast', 'Prompting and AI workflows', 'Reviewing AI-generated code for quality and accessibility'],
-        es: ['Diseño y desarrollo asistidos por IA', 'Prototipos rápidos con IA', 'Convertir reglas de negocio en herramientas funcionales, rápido', 'Prompts y flujos de trabajo con IA', 'Revisión de código generado por IA: calidad y accesibilidad'],
-      },
-    },
   ],
 
   expLabel: { en: 'Experience', es: 'Experiencia' },
@@ -205,20 +176,19 @@ export const ui = {
     en: "Tell me about your product, your team or your accessibility goals. I'll bring the coffee.",
     es: 'Cuéntame de tu producto, tu equipo o tus metas de accesibilidad. El café lo pongo yo.',
   },
-  resume: { en: 'Resume (PDF)', es: 'CV (PDF)' },
-  archive: { en: 'Portfolio archive 2008–2020 (PDF)', es: 'Portafolio 2008–2020 (PDF)' },
 
   footer: {
-    en: 'Designed and built in Mexico City with React, Motion and an AI-assisted workflow. Built to WCAG 2.2 AA: if something here doesn’t work for you, please tell me.',
-    es: 'Diseñado y desarrollado en la Ciudad de México con React, Motion y un flujo de trabajo asistido por IA. Hecho con WCAG 2.2 AA: si algo aquí no te funciona, por favor avísame.',
+    en: 'Designed and built in Mexico City with React and WebGL. Built to WCAG 2.2 AA: if something here doesn’t work for you, please tell me.',
+    es: 'Diseñado y desarrollado en la Ciudad de México con React y WebGL. Hecho con WCAG 2.2 AA: si algo aquí no te funciona, por favor avísame.',
   },
+  focusHint: { en: 'Move across the glass to bring it into focus', es: 'Pasa el dedo o el cursor por el cristal para enfocar' },
+  motionOff: { en: 'Pause motion', es: 'Pausar movimiento' },
+  motionOn: { en: 'Play motion', es: 'Activar movimiento' },
+  close: { en: 'Close', es: 'Cerrar' },
+  menu: { en: 'Menu', es: 'Menú' },
   backTop: { en: 'Back to top', es: 'Volver arriba' },
 } satisfies Record<string, unknown>
 
-export const brands = [
-  'Thomson Reuters', 'Totalplay', 'Google', 'Waze', 'TikTok LIVE', 'El Palacio de Hierro', "Wendy's", 'Banco de Alimentos de México',
-  'Internet NOX', 'CORPOGas', 'MUTEM', 'Vindow', 'Artifier', 'Manura',
-]
 
 export type Case = {
   id: string
@@ -247,7 +217,7 @@ export const cases: Case[] = [
     },
     role: { en: 'Founder · Product, brand & engineering', es: 'Fundador · Producto, marca e ingeniería' },
     year: '2026',
-    stack: 'Next.js · PWA · Encrypted data · AI-assisted development',
+    stack: 'Next.js · PWA · Encrypted data',
     img: '/work/quinie-john.webp',
     alt: {
       en: 'Quinie-John on a tablet and a phone, in its dark theme with lime green accents: the "My ticket" screen with Liga MX matches to pick home, draw or away, and the standings table with the prize pool.',
@@ -272,7 +242,7 @@ export const cases: Case[] = [
     },
     role: { en: 'Solution design & development', es: 'Diseño de la solución y desarrollo' },
     year: '2025',
-    stack: 'Web app · Unique access codes · Email · AI-assisted development',
+    stack: 'Web app · Unique access codes · Email',
     img: '/work/copa-live.webp',
     alt: {
       en: 'The Copa LIVE 2025 invitation in three languages side by side: pink background, Copa LIVE logo and the figures 160 creators, 17 regions, 5 challenges, 1 winner.',
@@ -297,7 +267,7 @@ export const cases: Case[] = [
     },
     role: { en: 'All web development: access system, email and entry logic', es: 'Todo el desarrollo web: sistema de acceso, correo y lógica de entrada' },
     year: '2025',
-    stack: 'Next.js · Supabase · HTML email · Single-use access codes · AI-assisted development',
+    stack: 'Next.js · Supabase · HTML email · Single-use access codes',
     img: '/work/palacio.webp',
     alt: {
       en: 'Two screens of the entry system over a black and white photo of El Palacio de Hierro Polanco: the staff sign-in, and a code check showing "Access granted" with the guest’s name, email, time of entry and invitation type (sample data).',

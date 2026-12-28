@@ -1,6 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { cases, ui } from './src/content'
+import { cases, ui } from './src/content.ts'
 
 // The address the site is served from, so share images and the sitemap get absolute URLs.
 // Vercel exposes these at build time; previews point at their own branch URL.

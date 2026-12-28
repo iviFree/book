@@ -3,7 +3,8 @@
 Portfolio of Alonso Antúnez, accessibility & UX specialist and front-end developer.
 
 - React + TypeScript + Vite
-- Motion for animation (respects `prefers-reduced-motion`)
+- Reeded glass in plain WebGL2 (`src/ui/glass.ts`); the site also works without it
+- Project tints in `src/tracks.ts`
 - Bilingual (EN / ES): all copy lives in `src/content.ts`
 - Deployed on Vercel (`vercel.json`)
 
