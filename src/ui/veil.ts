@@ -25,6 +25,7 @@ void main(){
 
 type Kit = { canvas: HTMLCanvasElement; gl: WebGL2RenderingContext; u: (n: string) => WebGLUniformLocation | null; tex: WebGLTexture }
 let kit: Kit | null | undefined
+let shutting = false
 let from = 0.5
 window.addEventListener('pointerdown', (e) => (from = e.clientX / window.innerWidth), { passive: true, capture: true })
 window.addEventListener('keydown', () => (from = 0.5), { capture: true })
@@ -60,13 +61,15 @@ function make(): Kit | null {
 }
 
 /** Cover the screen, run `change` behind the glass, and open again. Without motion or WebGL it just runs it. */
-export async function cover(id: string | null, change: () => void) {
-  if (document.documentElement.dataset.still === 'true') return change()
+export async function cover(id: string | null, change: () => void, pace = 1) {
+  if (shutting || document.documentElement.dataset.still === 'true') return change()
   if (kit === undefined) kit = make()
   if (!kit) return change()
   const { canvas, gl, u, tex } = kit
+  shutting = true
   const track = tracks.find((c) => c.id === id)
-  const tint = track?.tint ?? '#dfe3ea'
+  const dark = document.documentElement.dataset.theme === 'dark'
+  const tint = track ? (dark ? track.dark[0] : track.tint) : dark ? '#39414e' : '#c9d0db'
   const d = Math.min(window.devicePixelRatio || 1, 1.25)
   canvas.style.display = 'block'
   const { clientWidth: w, clientHeight: h } = canvas
@@ -114,9 +117,10 @@ export async function cover(id: string | null, change: () => void) {
       window.setTimeout(done, ms + 400)
     })
   gl.uniform1f(u('open'), 0)
-  await play('shut', 520)
+  await play('shut', 520 * pace)
   change()
   await new Promise((r) => window.setTimeout(r, 120))
-  await play('open', 700)
+  await play('open', 700 * pace)
   canvas.style.display = 'none'
+  shutting = false
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useStill } from '../still'
+import { useTheme } from '../theme'
 import { Glass, type Intro, type Pane } from './glass'
 import { settle } from './settle'
 
@@ -8,6 +9,7 @@ export default function Scene({ panes, children, intro = 'unroll', inner }: { pa
   const root = useRef<HTMLDivElement>(null)
   const glass = useRef<Glass | null>(null)
   const { still } = useStill()
+  const { theme } = useTheme()
 
   useEffect(() => {
     // A canvas that gave up its context cannot be used again, so each run gets a new one.
@@ -37,7 +39,7 @@ export default function Scene({ panes, children, intro = 'unroll', inner }: { pa
     if (!glass.current) return
     glass.current.still = still
     glass.current.wake()
-  }, [still])
+  }, [still, theme])
 
   return (
     <div className={inner ? 'scene inner' : 'scene'} ref={root}>

@@ -3,12 +3,10 @@ import { ui } from '../content'
 import { useLang } from '../i18n'
 import { large } from '../pictures'
 import { Link } from '../router'
-import { shortName, tracks, type Track } from '../tracks'
+import { paint, shortName, tracks } from '../tracks'
 import Contact from '../ui/Contact'
 import Picture from '../ui/Picture'
 import Scene from '../ui/Scene'
-
-const paint = (c: Track) => ({ '--tint': c.tint, '--ink': c.ink }) as CSSProperties
 
 export default function CasePage({ index }: { index: number }) {
   const { t, lang } = useLang()
@@ -19,9 +17,9 @@ export default function CasePage({ index }: { index: number }) {
   return (
     <>
       <main id="main" tabIndex={-1}>
-        <article className="case" style={paint(c)}>
+        <article className="case paint" style={paint(c)}>
           <Scene panes={open} intro="focus">
-            <header className="pane" style={paint(c)}>
+            <header className="pane paint" style={paint(c)}>
               <div className="words">
                 <h1 id="page-title" tabIndex={-1}>
                   {c.id === 'gov' && lang === 'es' ? 'Plataformas de inteligencia para gobierno' : c.client}
@@ -94,7 +92,7 @@ export default function CasePage({ index }: { index: number }) {
         </article>
 
         <Scene panes={after} inner>
-          <section className="pane next" style={paint(next)} aria-labelledby="next">
+          <section className="pane next paint" style={paint(next)} aria-labelledby="next">
             <div className="words">
               <p>{t(ui.nextProject)}</p>
               <h2 id="next">{shortName(next, lang)}</h2>

@@ -8,7 +8,7 @@ in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`
 const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D A,B,M;
-uniform vec2 res; uniform vec4 ra,rb; uniform float aa,ab,ca,cb,ma,mb,ea,eb,k,t,fw,side,grow,focus;
+uniform vec2 res; uniform vec4 ra,rb; uniform float aa,ab,ca,cb,ma,mb,ea,eb,k,t,fw,side,grow,focus,dim;
 out vec4 o;
 vec3 look(sampler2D s, vec2 px, vec4 r, float asp, float fr, float drift){
   float H=max(r.w,r.z/asp); vec2 size=vec2(H*asp,H);
@@ -41,7 +41,7 @@ void main(){
   col=mix(col,g+(col-g)*1.08,fr);
   col*=mix(1.,.88+.2*f,fr);
   col+=fr*(.16*smoothstep(.86,.98,f)*(1.-smoothstep(.98,1.,f))+.05*(1.-abs(c)*2.));
-  o=vec4(clamp(col,0.,1.)*al,al);
+  o=vec4(clamp(col,0.,1.)*dim*al,al);
 }`
 
 export type Pane = { src: string | string[]; clear: number; mode: number }
@@ -93,7 +93,7 @@ export class Glass {
     const loc = gl.getAttribLocation(prog, 'p')
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    for (const n of ['A', 'B', 'M', 'res', 'ra', 'rb', 'aa', 'ab', 'ca', 'cb', 'ma', 'mb', 'ea', 'eb', 'k', 't', 'fw', 'side', 'grow', 'focus']) this.u[n] = gl.getUniformLocation(prog, n)
+    for (const n of ['A', 'B', 'M', 'res', 'ra', 'rb', 'aa', 'ab', 'ca', 'cb', 'ma', 'mb', 'ea', 'eb', 'k', 't', 'fw', 'side', 'grow', 'focus', 'dim']) this.u[n] = gl.getUniformLocation(prog, n)
     gl.uniform1i(this.u.A, 0)
     gl.uniform1i(this.u.B, 1)
     gl.uniform1i(this.u.M, 2)
@@ -143,7 +143,7 @@ export class Glass {
     const gl = this.gl
     const t = gl.createTexture()!
     gl.bindTexture(gl.TEXTURE_2D, t)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([225, 228, 234, 255]))
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(document.documentElement.dataset.theme === 'dark' ? [36, 41, 50, 255] : [225, 228, 234, 255]))
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap === gl.REPEAT ? gl.MIRRORED_REPEAT : wrap)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
@@ -204,7 +204,7 @@ export class Glass {
     this.ends = this.sections.map((s) => {
       const text = s.querySelector<HTMLElement>('.words')!
       const top = (text.getBoundingClientRect().top - s.getBoundingClientRect().top - 14) / h
-      if (s.offsetHeight > h * 1.08 || top < 0.24) room &&= w >= 900 && s.offsetHeight <= h * 1.08
+      if (s.offsetHeight > h * 1.08 || top < 0.2) room &&= w >= 900 && s.offsetHeight <= h * 1.08
       return top
     })
     this.scene.dataset.glass = room ? 'on' : 'off'
@@ -272,6 +272,9 @@ export class Glass {
     const ease = (v: number) => 1 - (1 - Math.min(1, Math.max(0, v))) ** 3
     gl.uniform1f(this.u.grow, this.still || this.intro === 'focus' ? 1 : ease(this.age / 1.5))
     gl.uniform1f(this.u.focus, this.still || this.intro === 'unroll' ? 1 : ease((this.age - 0.35) / 1.5))
+
+    // At night the work shines a little less.
+    gl.uniform1f(this.u.dim, document.documentElement.dataset.theme === 'dark' ? 0.88 : 1)
 
     const wide = w >= 900
     const side = 0.38

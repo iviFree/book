@@ -1,18 +1,20 @@
-import { useMemo, type CSSProperties } from 'react'
+import { useMemo } from 'react'
 import { more, jobs, ui } from '../content'
 import { useLang } from '../i18n'
 import { large, wall } from '../pictures'
 import { Link } from '../router'
-import { shortName, tracks } from '../tracks'
+import { paint, shortName, tracks } from '../tracks'
 import Contact from '../ui/Contact'
 import Picture from '../ui/Picture'
 import Scene from '../ui/Scene'
+import { useXray } from '../ui/XrayPanel'
 
 /** Work that backs up each discipline, by its place in ui.capabilities. */
 const proof = [[], ['quinie-john', 'bamx', 'vindow', 'gov'], ['copa-live', 'palacio', 'totalplay', 'nox', 'google', 'wendys']]
 
 export default function Home() {
   const { t, lang } = useLang()
+  const { on, setOn } = useXray()
   const panes = useMemo(
     () => [{ src: wall, clear: 0, mode: 0 }, ...tracks.map((c) => ({ src: large(c.img), clear: 1, mode: 1 }))],
     [],
@@ -35,7 +37,7 @@ export default function Home() {
           </section>
           <div id="work" tabIndex={-1}>
             {tracks.map((c) => (
-              <section key={c.id} id={`case-${c.id}`} className="pane" tabIndex={-1} aria-labelledby={`t-${c.id}`} style={{ '--tint': c.tint, '--ink': c.ink } as CSSProperties}>
+              <section key={c.id} id={`case-${c.id}`} className="pane paint" tabIndex={-1} aria-labelledby={`t-${c.id}`} style={paint(c)}>
                 {c.img && <Picture className="flat" src={c.img} alt={c.alt ? t(c.alt) : ''} sizes="(max-width: 900px) 100vw, 60vw" />}
                 <div className="words">
                   <h2 id={`t-${c.id}`}>{shortName(c, lang)}</h2>
@@ -87,7 +89,12 @@ export default function Home() {
                   ))}
                 </ul>
                 {proof[i].length === 0 ? (
-                  <p className="lead">{t(ui.nowTitle)}</p>
+                  <div>
+                    <p className="lead">{t(ui.xray.pitch)}</p>
+                    <button type="button" className="go" aria-pressed={on} onClick={() => setOn(!on)}>
+                      {t(ui.xray.see)}
+                    </button>
+                  </div>
                 ) : (
                   <ul className="thumbs">
                     {proof[i].map((id) => {

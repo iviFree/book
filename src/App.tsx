@@ -7,6 +7,7 @@ import CasePage from './pages/CasePage'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import Header from './ui/Header'
+import XrayPanel from './ui/XrayPanel'
 
 /** Land on a target and move keyboard focus there. Jumps are instant, so nothing races past on the way. */
 function land(where: string) {
@@ -81,6 +82,7 @@ function Page() {
         {t(ui.skip)}
       </a>
       <Header />
+      <XrayPanel />
       <div key={key} className="page">
         {kind === 'home' && <Home />}
         {kind === 'case' && <CasePage index={caseIndex} />}

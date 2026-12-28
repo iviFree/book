@@ -5,12 +5,18 @@ import './styles.css'
 import App from './App'
 import { LangProvider } from './i18n'
 import { StillProvider } from './still'
+import { ThemeProvider } from './theme'
+import { XrayProvider } from './ui/XrayPanel'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <LangProvider>
       <StillProvider>
-        <App />
+        <ThemeProvider>
+          <XrayProvider>
+            <App />
+          </XrayProvider>
+        </ThemeProvider>
       </StillProvider>
     </LangProvider>
   </StrictMode>,
