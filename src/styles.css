@@ -5,8 +5,12 @@
   --bar: 60px;
   --gut: clamp(18px, 3.2vw, 56px);
   scroll-padding-top: var(--bar);
-  scroll-snap-type: y proximity;
+  overscroll-behavior-x: none;
 }
+/* On touch the page always comes to rest on a whole project. With a mouse, see settle.ts. */
+@media (pointer: coarse) { :root:has(.after):not([data-glass='off']) { scroll-snap-type: y mandatory; } }
+.after, main:has(.after) + .contact { scroll-snap-align: start; }
+main:has(.after) + .contact { min-height: calc(100lvh - var(--bar)); }
 * { box-sizing: border-box; min-width: 0; }
 body { margin: 0; background: var(--paper); color: var(--text); font: 400 1.0625rem/1.55 'Mona Sans Variable', system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
@@ -25,7 +29,7 @@ main:focus, section:focus, div:focus, footer:focus, h1:focus { outline: none; }
 
 .top { position: fixed; z-index: 20; inset: 0 0 auto; height: var(--bar); display: flex; align-items: center; gap: 4px; padding: 0 calc(var(--gut) - 12px); background: var(--paper); }
 .top a, .top button { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; text-decoration: none; white-space: nowrap; font-size: 1rem; }
-.top a:hover, .top button:hover { text-decoration: underline; }
+@media (hover: hover) { .top a:hover, .top button:hover { text-decoration: underline; } }
 .top nav { display: flex; }
 .top .brand { margin-right: auto; font-weight: 600; letter-spacing: -0.015em; font-size: 1.1rem; }
 .top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -34,10 +38,12 @@ main:focus, section:focus, div:focus, footer:focus, h1:focus { outline: none; }
 /* The glass and the panes that pass behind it */
 .scene { position: relative; }
 .track { position: absolute; z-index: 2; inset: var(--bar) 0 0; pointer-events: none; }
-.glass { position: sticky; top: var(--bar); display: block; width: 100%; height: calc(100svh - var(--bar)); opacity: 0; transition: opacity 0.9s; }
+.glass { position: sticky; top: var(--bar); display: block; width: 100%; height: calc(100lvh - var(--bar)); opacity: 0; transition: opacity 0.9s; }
 .glass[data-ready] { opacity: 1; }
 .scene { padding-top: var(--bar); }
-.pane { --tint: var(--paper); --ink: var(--text); position: relative; min-height: calc(100svh - var(--bar)); display: flex; flex-direction: column; justify-content: flex-end; padding: var(--gut); background: var(--tint); color: var(--ink); scroll-snap-align: start; }
+.pane { --tint: var(--paper); --ink: var(--text); position: relative; min-height: calc(100lvh - var(--bar)); display: flex; flex-direction: column; justify-content: flex-end;
+  /* Panes fill the tallest screen, and the words stay clear of the browser's own bar. */
+  padding: var(--gut) var(--gut) calc(var(--gut) + 100lvh - 100svh); background: var(--tint); color: var(--ink); scroll-snap-align: start; scroll-snap-stop: always; touch-action: pan-y pinch-zoom; }
 .hero h1 { font-size: clamp(2.05rem, 4.7vw, 5.6rem); max-width: 27ch; }
 .under { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 36px; margin-top: clamp(16px, 2.4vw, 34px); }
 .under .go { margin-left: auto; }

@@ -56,6 +56,7 @@ export default function Home() {
           </div>
         </Scene>
 
+        <div className="after">
         <section className="read now" aria-labelledby="now-title">
           <h2 id="now-title">{t(ui.nowTitle)}</h2>
           <div>
@@ -156,6 +157,7 @@ export default function Home() {
             ))}
           </ul>
         </section>
+        </div>
       </main>
       <Contact />
     </>

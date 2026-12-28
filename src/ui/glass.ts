@@ -27,8 +27,9 @@ void main(){
   float hang=1.-smoothstep(len-.3,len,y);
   float open=smoothstep(side,side+.2,x);
   float al=mix(hang,open,m);
-  float touch=texture(M,vec2(px.x/res.x,y)).r;
-  float rest=mix(ca,cb,q)*(1.-sin(3.14159*clamp(k,0.,1.)))*smoothstep(.45,1.,al);
+  float move=sin(3.14159*clamp(k,0.,1.));
+  float touch=texture(M,vec2(px.x/res.x,y)).r*(1.-smoothstep(0.,.35,move));
+  float rest=mix(ca,cb,q)*(1.-move)*smoothstep(.45,1.,al);
   float fr=1.-smoothstep(0.,1.,max(rest,touch));
   float c=f-.5;
   vec2 s=vec2(px.x+(c*abs(c)*5.+c*1.6)*fw*fr,px.y);
@@ -53,10 +54,11 @@ export class Glass {
   private raf = 0
   private last = 0
   private time = 0
-  private idle = 0
+  private touched = false
   private x = -1
   private y = -1
   private held = 0
+  private rest = 0
   private dpr = 1.75
   private slow = 0
   private seen = true
@@ -125,7 +127,7 @@ export class Glass {
     this.x = (cx - b.left) / b.width
     this.y = (cy - b.top) / b.height
     this.held = 1
-    this.idle = 0
+    this.touched = true
     this.wake()
   }
 
@@ -205,10 +207,7 @@ export class Glass {
     this.raf = 0
     const dt = Math.min(0.05, (now - this.last) / 1000)
     this.last = now
-    if (!this.still) {
-      this.time += dt
-      this.idle += dt
-    }
+    if (!this.still) this.time += dt
     const gl = this.gl
     const { width: W, height: H, clientWidth: w } = this.canvas
 
@@ -225,13 +224,19 @@ export class Glass {
     let k = i === j ? 0 : at - i
     if (this.still) k = k > 0.5 ? 1 : 0
 
-    // The clear trail: fades slowly, and wanders by itself until someone touches it.
+    // On phones the words leave before the glass reaches them.
+    this.sections.forEach((s, n) => {
+      const o = n === i && w < 900 ? Math.max(0, 1 - (at - i) * 4) : 1
+      s.querySelector<HTMLElement>('.words')!.style.opacity = o === 1 ? '' : o.toFixed(2)
+    })
+
+    // The clear trail closes right behind the finger. It wanders by itself until the first touch.
     const g = this.mx
     g.globalCompositeOperation = 'source-over'
-    g.fillStyle = `rgba(0,0,0,${this.still ? 0.2 : 1 - Math.exp(-dt * 1.5)})`
+    g.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt * 6)})`
     g.fillRect(0, 0, 160, 100)
     let { x, y } = this
-    if (!this.still && this.idle > 2.5) {
+    if (!this.still && !this.touched) {
       x = 0.5 + Math.sin(this.time * 0.45) * 0.36
       y = Math.max(0.2, (this.ends[i] ?? 0.5) * 0.55) + Math.sin(this.time * 0.73) * 0.1
       this.held = 1
@@ -248,7 +253,7 @@ export class Glass {
       g.fillStyle = grad
       g.fillRect(-R, -R, R * 2, R * 2)
       g.restore()
-      this.held *= Math.exp(-dt * (this.still ? 5 : 1.2))
+      this.held *= Math.exp(-dt * 14)
     }
     gl.activeTexture(gl.TEXTURE2)
     gl.bindTexture(gl.TEXTURE_2D, this.maskTex)
@@ -288,7 +293,8 @@ export class Glass {
       this.slow = 0
       this.resize()
     }
-    if (this.seen && (!this.still || this.held > 0.02)) this.raf = requestAnimationFrame(this.frame)
+    this.rest = this.held > 0.02 ? 60 : this.rest - 1
+    if (this.seen && (!this.still || this.rest > 0)) this.raf = requestAnimationFrame(this.frame)
   }
 
   destroy() {

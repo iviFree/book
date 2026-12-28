@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useStill } from '../still'
 import { Glass, type Pane } from './glass'
+import { settle } from './settle'
 
 /** A run of full-height panes with one sheet of glass that stays put while they scroll by. */
 export default function Scene({ panes, children }: { panes: Pane[]; children: ReactNode }) {
@@ -23,7 +24,9 @@ export default function Scene({ panes, children }: { panes: Pane[]; children: Re
     } catch {
       document.documentElement.dataset.glass = 'off'
     }
+    const stop = panes.length > 1 ? settle(root.current!, () => document.documentElement.dataset.still === 'true') : undefined
     return () => {
+      stop?.()
       glass.current?.destroy()
       glass.current = null
       track.remove()
