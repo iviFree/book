@@ -2,13 +2,13 @@
  * Reeded glass in plain WebGL2. The work sits behind it: frosted, it turns into ribbons of colour;
  * where the visitor passes a finger or the pointer, or where the page comes to rest, it clears.
  */
-const VERT = `#version 300 es
+export const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`
 
 const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D A,B,M;
-uniform vec2 res; uniform vec4 ra,rb; uniform float aa,ab,ca,cb,ma,mb,ea,eb,k,t,fw,side;
+uniform vec2 res; uniform vec4 ra,rb; uniform float aa,ab,ca,cb,ma,mb,ea,eb,k,t,fw,side,grow,focus;
 out vec4 o;
 vec3 look(sampler2D s, vec2 px, vec4 r, float asp, float fr, float drift){
   float H=max(r.w,r.z/asp); vec2 size=vec2(H*asp,H);
@@ -24,12 +24,15 @@ void main(){
   float m=mix(ma,mb,q), e=mix(ea,eb,q);
   // Hanging: a curtain with a slow wave along its hem. Sideways: it fades into the text column.
   float len=e-.045+sin(x*7.+t*.35)*.028+sin(x*15.-t*.22)*.014;
+  // Opening: the curtain unrolls ribbon by ribbon, or slides in from the edge.
+  len=mix(-.3,len,smoothstep(0.,1.,clamp(grow*1.6-x*.6,0.,1.)));
   float hang=1.-smoothstep(len-.3,len,y);
-  float open=smoothstep(side,side+.2,x);
+  float at=side+(1.-grow)*.85;
+  float open=smoothstep(at,at+.2,x);
   float al=mix(hang,open,m);
   float move=sin(3.14159*clamp(k,0.,1.));
   float touch=texture(M,vec2(px.x/res.x,y)).r*(1.-smoothstep(0.,.35,move));
-  float rest=mix(ca,cb,q)*(1.-move)*smoothstep(.45,1.,al);
+  float rest=mix(ca,cb,q)*(1.-move)*smoothstep(.45,1.,al)*focus;
   float fr=1.-smoothstep(0.,1.,max(rest,touch));
   float c=f-.5;
   vec2 s=vec2(px.x+(c*abs(c)*5.+c*1.6)*fw*fr,px.y);
@@ -42,6 +45,8 @@ void main(){
 }`
 
 export type Pane = { src: string | string[]; clear: number; mode: number }
+/** How the glass arrives: it unrolls, or it is already there and comes into focus. */
+export type Intro = 'unroll' | 'focus'
 type Tex = { t: WebGLTexture; asp: number; ready: boolean }
 
 export class Glass {
@@ -62,12 +67,14 @@ export class Glass {
   private dpr = 1.75
   private slow = 0
   private seen = true
+  private near = false
+  private age = 0
   private io: IntersectionObserver
   private ro: ResizeObserver
   private ends: number[] = []
   still = false
 
-  constructor(private canvas: HTMLCanvasElement, private sections: HTMLElement[], private panes: Pane[]) {
+  constructor(private canvas: HTMLCanvasElement, private sections: HTMLElement[], private panes: Pane[], private intro: Intro, private scene: HTMLElement) {
     const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false })
     if (!gl) throw new Error('no webgl2')
     this.gl = gl
@@ -86,7 +93,7 @@ export class Glass {
     const loc = gl.getAttribLocation(prog, 'p')
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    for (const n of ['A', 'B', 'M', 'res', 'ra', 'rb', 'aa', 'ab', 'ca', 'cb', 'ma', 'mb', 'ea', 'eb', 'k', 't', 'fw', 'side']) this.u[n] = gl.getUniformLocation(prog, n)
+    for (const n of ['A', 'B', 'M', 'res', 'ra', 'rb', 'aa', 'ab', 'ca', 'cb', 'ma', 'mb', 'ea', 'eb', 'k', 't', 'fw', 'side', 'grow', 'focus']) this.u[n] = gl.getUniformLocation(prog, n)
     gl.uniform1i(this.u.A, 0)
     gl.uniform1i(this.u.B, 1)
     gl.uniform1i(this.u.M, 2)
@@ -102,8 +109,9 @@ export class Glass {
     sections.forEach((s) => this.ro.observe(s))
     this.io = new IntersectionObserver(([e]) => {
       this.seen = e.isIntersecting
+      if (e.intersectionRatio > 0.3) this.near = true
       if (this.seen) this.wake()
-    })
+    }, { threshold: [0, 0.35] })
     this.io.observe(canvas)
     window.addEventListener('scroll', this.wake, { passive: true })
     window.addEventListener('pointermove', this.onMove, { passive: true })
@@ -199,7 +207,7 @@ export class Glass {
       if (s.offsetHeight > h * 1.08 || top < 0.24) room &&= w >= 900 && s.offsetHeight <= h * 1.08
       return top
     })
-    document.documentElement.dataset.glass = room ? 'on' : 'off'
+    this.scene.dataset.glass = room ? 'on' : 'off'
     this.wake()
   }
 
@@ -224,9 +232,9 @@ export class Glass {
     let k = i === j ? 0 : at - i
     if (this.still) k = k > 0.5 ? 1 : 0
 
-    // On phones the words leave before the glass reaches them.
+    // On phones the words leave before the glass reaches them. The last pane takes its glass with it.
     this.sections.forEach((s, n) => {
-      const o = n === i && w < 900 ? Math.max(0, 1 - (at - i) * 4) : 1
+      const o = n === i && i < j && w < 900 ? Math.max(0, 1 - (at - i) * 4) : 1
       s.querySelector<HTMLElement>('.words')!.style.opacity = o === 1 ? '' : o.toFixed(2)
     })
 
@@ -258,6 +266,12 @@ export class Glass {
     gl.activeTexture(gl.TEXTURE2)
     gl.bindTexture(gl.TEXTURE_2D, this.maskTex)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mask)
+
+    // The arrival waits for the picture and for the glass to be on screen.
+    if (this.near && this.tex.get(0)?.ready) this.age += dt
+    const ease = (v: number) => 1 - (1 - Math.min(1, Math.max(0, v))) ** 3
+    gl.uniform1f(this.u.grow, this.still || this.intro === 'focus' ? 1 : ease(this.age / 1.5))
+    gl.uniform1f(this.u.focus, this.still || this.intro === 'unroll' ? 1 : ease((this.age - 0.35) / 1.5))
 
     const wide = w >= 900
     const side = 0.38

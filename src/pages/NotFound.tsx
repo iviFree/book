@@ -1,10 +1,10 @@
 import { ui } from '../content'
 import { useLang } from '../i18n'
+import { wall } from '../pictures'
 import { Link } from '../router'
-import { tracks } from '../tracks'
 import Scene from '../ui/Scene'
 
-const panes = [{ src: tracks.slice(0, 8).map((c) => (c.img ?? '').replace('.webp', '-640.webp')), clear: 0, mode: 0 }]
+const panes = [{ src: wall, clear: 0, mode: 0 }]
 
 export default function NotFound() {
   const { t } = useLang()

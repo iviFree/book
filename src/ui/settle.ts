@@ -24,7 +24,8 @@ export function settle(root: HTMLElement, still: () => boolean) {
     if (html.dataset.snap !== v) html.dataset.snap = v
   }
   const rest = () => {
-    if (held || html.dataset.glass === 'off') return
+    if (held) return
+    if (root.dataset.glass === 'off') return snap(false)
     const t = tops()
     const i = t.filter((y) => y <= 1).length - 1
     if (i < 0) return
@@ -43,7 +44,7 @@ export function settle(root: HTMLElement, still: () => boolean) {
   const onScroll = () => {
     if (window.scrollY !== last) down = window.scrollY > last
     last = window.scrollY
-    if (tops()[panes.length - 1] < -4) snap(false)
+    if (root.dataset.glass === 'off' || tops()[panes.length - 1] < -4) snap(false)
     if (!byEvent) later()
   }
   let from = 0
@@ -63,7 +64,7 @@ export function settle(root: HTMLElement, still: () => boolean) {
     later()
   }
 
-  snap(tops()[panes.length - 1] > 4)
+  snap(root.dataset.glass !== 'off' && tops()[panes.length - 1] > 4)
   window.addEventListener('touchmove', onPull, { passive: true })
   window.addEventListener('focusin', onFocus)
   window.addEventListener('scroll', onScroll, { passive: true })

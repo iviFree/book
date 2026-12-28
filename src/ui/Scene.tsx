@@ -1,10 +1,10 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useStill } from '../still'
-import { Glass, type Pane } from './glass'
+import { Glass, type Intro, type Pane } from './glass'
 import { settle } from './settle'
 
 /** A run of full-height panes with one sheet of glass that stays put while they scroll by. */
-export default function Scene({ panes, children }: { panes: Pane[]; children: ReactNode }) {
+export default function Scene({ panes, children, intro = 'unroll', inner }: { panes: Pane[]; children: ReactNode; intro?: Intro; inner?: boolean }) {
   const root = useRef<HTMLDivElement>(null)
   const glass = useRef<Glass | null>(null)
   const { still } = useStill()
@@ -20,9 +20,9 @@ export default function Scene({ panes, children }: { panes: Pane[]; children: Re
     track.append(canvas)
     root.current!.prepend(track)
     try {
-      glass.current = new Glass(canvas, [...root.current!.querySelectorAll<HTMLElement>('.pane')], panes)
+      glass.current = new Glass(canvas, [...root.current!.querySelectorAll<HTMLElement>('.pane')], panes, intro, root.current!)
     } catch {
-      document.documentElement.dataset.glass = 'off'
+      root.current!.dataset.glass = 'off'
     }
     const stop = panes.length > 1 ? settle(root.current!, () => document.documentElement.dataset.still === 'true') : undefined
     return () => {
@@ -40,7 +40,7 @@ export default function Scene({ panes, children }: { panes: Pane[]; children: Re
   }, [still])
 
   return (
-    <div className="scene" ref={root}>
+    <div className={inner ? 'scene inner' : 'scene'} ref={root}>
       {children}
     </div>
   )

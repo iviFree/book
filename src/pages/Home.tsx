@@ -1,23 +1,20 @@
 import { useMemo, type CSSProperties } from 'react'
 import { more, jobs, ui } from '../content'
 import { useLang } from '../i18n'
+import { large, wall } from '../pictures'
 import { Link } from '../router'
 import { shortName, tracks } from '../tracks'
 import Contact from '../ui/Contact'
 import Picture from '../ui/Picture'
 import Scene from '../ui/Scene'
 
-const small = (src?: string) => (src ?? '').replace('.webp', '-640.webp')
-const large = (src?: string) => (src ?? '').replace('.webp', window.innerWidth * window.devicePixelRatio > 1300 ? '.webp' : '-1080.webp')
-/** The opening shows the most colourful work, ordered so neighbours blend well. */
-const wall = ['wendys', 'copa-live', 'nox', 'totalplay', 'vindow', 'bamx']
 /** Work that backs up each discipline, by its place in ui.capabilities. */
 const proof = [[], ['quinie-john', 'bamx', 'vindow', 'gov'], ['copa-live', 'palacio', 'totalplay', 'nox', 'google', 'wendys']]
 
 export default function Home() {
   const { t, lang } = useLang()
   const panes = useMemo(
-    () => [{ src: wall.map((id) => small(tracks.find((c) => c.id === id)?.img)), clear: 0, mode: 0 }, ...tracks.map((c) => ({ src: large(c.img), clear: 1, mode: 1 }))],
+    () => [{ src: wall, clear: 0, mode: 0 }, ...tracks.map((c) => ({ src: large(c.img), clear: 1, mode: 1 }))],
     [],
   )
   return (
@@ -75,28 +72,39 @@ export default function Home() {
         <section className="read crafts" aria-labelledby="cap-title">
           <h2 id="cap-title">{t(ui.capLabel)}</h2>
           {ui.capabilities.map((c, i) => (
-            <article key={c.t.en}>
-              <h3>{t(c.t)}</h3>
-              <ul>
-                {c.items[lang].map((it) => (
-                  <li key={it}>{it}</li>
-                ))}
-              </ul>
-              <p className="proof">
-                {i === 0 ? (
-                  <a href="#now-title">Thomson Reuters</a>
+            <details key={c.t.en} name="craft" open={i === 0}>
+              <summary>
+                <h3>{t(c.t)}</h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12h18" />
+                  <path className="up" d="M12 3v18" />
+                </svg>
+              </summary>
+              <div className="panel">
+                <ul>
+                  {c.items[lang].map((it) => (
+                    <li key={it}>{it}</li>
+                  ))}
+                </ul>
+                {proof[i].length === 0 ? (
+                  <p className="lead">{t(ui.nowTitle)}</p>
                 ) : (
-                  proof[i].map((id) => {
-                    const c = tracks.find((x) => x.id === id)!
-                    return (
-                      <Link key={id} href={`/work/${id}`}>
-                        {shortName(c, lang)}
-                      </Link>
-                    )
-                  })
+                  <ul className="thumbs">
+                    {proof[i].map((id) => {
+                      const w = tracks.find((x) => x.id === id)!
+                      return (
+                        <li key={id}>
+                          <Link href={`/work/${id}`}>
+                            {w.img && <Picture src={w.img} alt="" sizes="(max-width: 900px) 44vw, 18vw" />}
+                            {shortName(w, lang)}
+                          </Link>
+                        </li>
+                      )
+                    })}
+                  </ul>
                 )}
-              </p>
-            </article>
+              </div>
+            </details>
           ))}
         </section>
 

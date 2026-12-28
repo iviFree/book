@@ -1,3 +1,4 @@
+import { cover } from './ui/veil'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react'
 
 /** Tiny history router: three kinds of page (home, a case, not found) don't need a library. */
@@ -25,6 +26,8 @@ export function RouterProvider({ children }: { children: ReactNode }) {
   const current = useRef(route)
   const homeScroll = useRef(0)
 
+  const busy = useRef(false)
+
   const go = useCallback((to: string, push: boolean) => {
     const url = new URL(to, window.location.origin)
     const target = parse(url.pathname)
@@ -49,7 +52,20 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', onPop)
   }, [go])
 
-  const navigate = useCallback((to: string) => go(to, true), [go])
+  const navigate = useCallback(
+    (to: string) => {
+      const from = current.current
+      const target = parse(new URL(to, window.location.origin).pathname)
+      if (from.name === 'home' && target.name === 'home') return go(to, true)
+      if (busy.current) return
+      busy.current = true
+      // The glass closes on the project we are going to, or on the one we are leaving.
+      void cover(target.name === 'case' ? target.id : from.name === 'case' ? from.id : null, () => go(to, true)).finally(() => {
+        busy.current = false
+      })
+    },
+    [go],
+  )
   return <RouterContext.Provider value={{ route, navigate, pending }}>{children}</RouterContext.Provider>
 }
 
