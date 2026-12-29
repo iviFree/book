@@ -61,7 +61,7 @@ function make(): Kit | null {
 }
 
 /** Cover the screen, run `change` behind the glass, and open again. Without motion or WebGL it just runs it. */
-export async function cover(id: string | null, change: () => void, pace = 1) {
+export async function cover(id: string | null, change: () => void) {
   if (shutting || document.documentElement.dataset.still === 'true') return change()
   if (kit === undefined) kit = make()
   if (!kit) return change()
@@ -117,10 +117,10 @@ export async function cover(id: string | null, change: () => void, pace = 1) {
       window.setTimeout(done, ms + 400)
     })
   gl.uniform1f(u('open'), 0)
-  await play('shut', 520 * pace)
+  await play('shut', 520)
   change()
   await new Promise((r) => window.setTimeout(r, 120))
-  await play('open', 700 * pace)
+  await play('open', 700)
   canvas.style.display = 'none'
   shutting = false
 }

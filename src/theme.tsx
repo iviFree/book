@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { cover } from './ui/veil'
+import { flushSync } from 'react-dom'
 
 /** Light or dark. Follows the system until the visitor chooses. index.html sets it before the first paint. */
 export type Theme = 'light' | 'dark'
@@ -32,10 +32,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => system.removeEventListener('change', follow)
   }, [])
 
-  // The glass closes on one version and opens on the other.
+  // Night falls, or day breaks, from the button outwards: both versions are on screen while one turns into the other.
   const flip = () => {
     if (busy.current) return
-    busy.current = true
+    const root = document.documentElement
     const next = theme === 'dark' ? 'light' : 'dark'
     const change = () => {
       apply(next)
@@ -46,9 +46,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         /* storage can be blocked */
       }
     }
-    void cover(null, change, 0.7).finally(() => {
+    if (root.dataset.still === 'true') return change()
+    busy.current = true
+    const done = () => {
       busy.current = false
-    })
+      root.classList.remove('fade')
+    }
+    if (document.startViewTransition) {
+      const b = document.getElementById('theme')!.getBoundingClientRect()
+      root.style.setProperty('--sx', `${b.left + b.width / 2}px`)
+      root.style.setProperty('--sy', `${b.top + b.height / 2}px`)
+      document.startViewTransition(() => flushSync(change)).finished.then(done, done)
+    } else {
+      // Older browsers fade the colours instead.
+      root.classList.add('fade')
+      change()
+      window.setTimeout(done, 800)
+    }
   }
   return <Ctx.Provider value={{ theme, flip }}>{children}</Ctx.Provider>
 }

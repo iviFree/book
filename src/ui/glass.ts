@@ -8,7 +8,7 @@ in vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`
 const FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D A,B,M;
-uniform vec2 res; uniform vec4 ra,rb; uniform float aa,ab,ca,cb,ma,mb,ea,eb,k,t,fw,side,grow,focus,dim;
+uniform vec2 res; uniform vec4 ra,rb; uniform float aa,ab,ca,cb,ma,mb,ea,eb,k,t,fw,side,grow,focus,dim,film;
 out vec4 o;
 vec3 look(sampler2D s, vec2 px, vec4 r, float asp, float fr, float drift){
   float H=max(r.w,r.z/asp); vec2 size=vec2(H*asp,H);
@@ -38,7 +38,10 @@ void main(){
   vec2 s=vec2(px.x+(c*abs(c)*5.+c*1.6)*fw*fr,px.y);
   vec3 col=mix(look(A,s,ra,aa,fr,ma<0.?0.:t*.006*(1.-ca)),look(B,s,rb,ab,fr,t*.006*(1.-cb)),q);
   float g=dot(col,vec3(.299,.587,.114));
-  col=mix(col,g+(col-g)*1.08,fr);
+  // Frosted, the colours calm down; clear, they are the work's own.
+  col=mix(col,g+(col-g)*.86,fr);
+  // X-ray: the picture turns into a cool plate, from one side to the other.
+  col=mix(col,mix(vec3(.07,.1,.17),vec3(.93,.95,1.),g),smoothstep(0.,1.,clamp(film*1.5-px.x/res.x*.5,0.,1.)));
   col*=mix(1.,.88+.2*f,fr);
   col+=fr*(.16*smoothstep(.86,.98,f)*(1.-smoothstep(.98,1.,f))+.05*(1.-abs(c)*2.));
   o=vec4(clamp(col,0.,1.)*dim*al,al);
@@ -69,6 +72,7 @@ export class Glass {
   private seen = true
   private near = false
   private age = 0
+  private film = 0
   private io: IntersectionObserver
   private ro: ResizeObserver
   private ends: number[] = []
@@ -93,7 +97,7 @@ export class Glass {
     const loc = gl.getAttribLocation(prog, 'p')
     gl.enableVertexAttribArray(loc)
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
-    for (const n of ['A', 'B', 'M', 'res', 'ra', 'rb', 'aa', 'ab', 'ca', 'cb', 'ma', 'mb', 'ea', 'eb', 'k', 't', 'fw', 'side', 'grow', 'focus', 'dim']) this.u[n] = gl.getUniformLocation(prog, n)
+    for (const n of ['A', 'B', 'M', 'res', 'ra', 'rb', 'aa', 'ab', 'ca', 'cb', 'ma', 'mb', 'ea', 'eb', 'k', 't', 'fw', 'side', 'grow', 'focus', 'dim', 'film']) this.u[n] = gl.getUniformLocation(prog, n)
     gl.uniform1i(this.u.A, 0)
     gl.uniform1i(this.u.B, 1)
     gl.uniform1i(this.u.M, 2)
@@ -275,6 +279,10 @@ export class Glass {
 
     // At night the work shines a little less.
     gl.uniform1f(this.u.dim, document.documentElement.dataset.theme === 'dark' ? 0.88 : 1)
+
+    const film = document.documentElement.dataset.xray ? 1 : 0
+    this.film = this.still ? film : this.film + Math.max(-dt / 0.6, Math.min(dt / 0.9, film - this.film))
+    gl.uniform1f(this.u.film, this.film)
 
     const wide = w >= 900
     const side = 0.38

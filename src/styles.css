@@ -5,6 +5,8 @@
   --line: #c9cdd5;
   --deep: #182238;
   --close: #14171d;
+  --quiet: #545b68;
+  --ray: #34539b;
   --bar: 60px;
   --gut: clamp(18px, 3.2vw, 56px);
   scroll-padding-top: var(--bar);
@@ -17,6 +19,8 @@
   --line: #363d49;
   --deep: #18233b;
   --close: #1b2029;
+  --quiet: #aab2c0;
+  --ray: #afc4f1;
 }
 /* Snapping between projects. settle.ts turns it on for touch and off past the last project. */
 :root[data-snap='on'] { scroll-snap-type: y mandatory; }
@@ -42,6 +46,7 @@ main:focus, section:focus, div:focus, footer:focus, h1:focus { outline: none; }
 .top .menu, .top nav { display: flex; align-items: center; gap: 4px; }
 .menu button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .top [aria-pressed='true'] { background: var(--text); color: var(--paper); border-radius: 10px; }
+.top .ray[aria-pressed='true'] { background: var(--ray); }
 .top .brand { margin-right: auto; font-weight: 600; letter-spacing: -0.015em; font-size: 1.1rem; }
 .top svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .top .burger { display: none; }
@@ -162,20 +167,23 @@ main:has(.case) + .contact { margin-top: 0; }
 .foot { display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px var(--gut); font-size: 0.98rem; padding-top: 18px; border-top: 1px solid #4a505c; }
 .foot p { max-width: 62ch; }
 
-/* X-ray: the page goes grey behind the drawing, which sweeps in like a scanner */
-.xlayer { position: fixed; z-index: 25; inset: 0; pointer-events: none; -webkit-backdrop-filter: grayscale(1); backdrop-filter: grayscale(1); }
+/* X-ray: the pictures turn into cool plates (the glass does it by itself) and the drawing sweeps in like a scanner */
+.xlayer { position: fixed; z-index: 25; inset: 0; pointer-events: none; }
 .xlayer canvas { display: block; width: 100%; height: 100%; }
-.xpanel { position: fixed; z-index: 26; inset: auto 0 0; display: flex; align-items: center; gap: 12px clamp(16px, 2.4vw, 40px); min-height: 88px; padding: 12px var(--gut); background: #11151c; color: #f4f5f7; border-top: 1px solid #4a505c; font-size: 0.95rem; line-height: 1.35; }
+main img { transition: filter 0.7s, scale 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+[data-xray] main img { filter: grayscale(1) sepia(0.28) hue-rotate(185deg) brightness(0.94); }
+.xpanel { position: fixed; z-index: 26; inset: auto 0 0; display: flex; align-items: center; gap: 12px clamp(16px, 2.4vw, 40px); min-height: 84px; padding: 12px var(--gut); background: var(--paper); font-size: 0.95rem; line-height: 1.35; }
 .said { flex: 1; }
-.said > p:first-child { color: #b9c0cc; }
+.said > p:first-child, .xfacts span { color: var(--quiet); }
 .say { font-size: 1.2rem; font-weight: 550; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .xfacts { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.kinds { display: flex; gap: 8px; }
-.kinds button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #8b93a1; white-space: nowrap; }
-.kinds [aria-pressed='true'] { background: var(--c); border-color: #fff; }
-.kinds span { font-variant-numeric: tabular-nums; font-weight: 600; margin-left: 4px; }
+.kinds { display: flex; gap: 6px; }
+.kinds button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; border-radius: 10px; border: 1px solid transparent; color: var(--quiet); white-space: nowrap; }
+.kinds [aria-pressed='true'] { color: var(--ray); border-color: currentColor; }
+.kinds span { font-variant-numeric: tabular-nums; }
 .xpanel .shut { width: 44px; height: 44px; padding: 10px; flex: none; }
-.xpanel svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.xpanel svg { display: block; flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.xpanel .kinds svg { width: 18px; height: 18px; stroke-width: 1.4; stroke-linejoin: round; }
 [data-xray] { scroll-padding-bottom: var(--panel); }
 
 @media (max-width: 1199px) {
@@ -212,8 +220,8 @@ main:has(.case) + .contact { margin-top: 0; }
   .xpanel { font-size: 0.875rem; }
   .xfacts span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .kinds { gap: clamp(4px, 1.5vw, 6px); font-size: clamp(0.72rem, 3.4vw, 0.875rem); }
-  .kinds button { padding: 0; line-height: 1.15; }
-  .kinds span { display: block; margin: 0; }
+  .kinds button { padding: 5px 0; flex-wrap: wrap; align-content: center; gap: 1px 5px; line-height: 1.15; }
+  .kinds .kind { order: 1; flex-basis: 100%; }
 }
 @media (max-width: 560px) and (max-height: 660px) { .hint { display: none; } }
 @media (max-width: 560px) { [data-xray] .hint { display: none; } }
@@ -230,6 +238,13 @@ main:has(.case) + .contact { margin-top: 0; }
   :root:not([data-still='true']) .xlayer { animation: scan 0.9s cubic-bezier(0.5, 0, 0.2, 1); }
   :root:not([data-still='true']) .xpanel { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
+/* Changing between light and dark: the new version spreads from its button with a very soft edge */
+@property --dusk { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: dusk 0.95s cubic-bezier(0.45, 0.05, 0.35, 1) both; -webkit-mask-image: radial-gradient(circle farthest-corner at var(--sx) var(--sy), #000 calc(var(--dusk) - 60%), #0000 var(--dusk)); mask-image: radial-gradient(circle farthest-corner at var(--sx) var(--sy), #000 calc(var(--dusk) - 60%), #0000 var(--dusk)); }
+@keyframes dusk { from { --dusk: 0%; } to { --dusk: 160%; } }
+.fade, .fade * { transition: background-color 0.7s, color 0.7s, border-color 0.7s !important; }
 @keyframes scan { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes rise { from { transform: translateY(100%); } }
 @keyframes settle { from { transform: translateY(44px); } }

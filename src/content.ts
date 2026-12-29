@@ -212,6 +212,7 @@ export const ui = {
       collapsed: { en: 'collapsed', es: 'contraído' },
       image: { en: 'Image', es: 'Imagen' },
       decorative: { en: 'Decorative: the screen reader skips it', es: 'Decorativa: el lector de pantalla se la salta' },
+      skipped: { en: 'Decorative', es: 'Decorativa' },
       contrast: { en: 'Contrast', es: 'Contraste' },
       target: { en: 'Target', es: 'Área táctil' },
       below: { en: 'below AA', es: 'no llega a AA' },

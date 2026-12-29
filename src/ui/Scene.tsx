@@ -3,6 +3,7 @@ import { useStill } from '../still'
 import { useTheme } from '../theme'
 import { Glass, type Intro, type Pane } from './glass'
 import { settle } from './settle'
+import { useXray } from './XrayPanel'
 
 /** A run of full-height panes with one sheet of glass that stays put while they scroll by. */
 export default function Scene({ panes, children, intro = 'unroll', inner }: { panes: Pane[]; children: ReactNode; intro?: Intro; inner?: boolean }) {
@@ -10,6 +11,7 @@ export default function Scene({ panes, children, intro = 'unroll', inner }: { pa
   const glass = useRef<Glass | null>(null)
   const { still } = useStill()
   const { theme } = useTheme()
+  const { on } = useXray()
 
   useEffect(() => {
     // A canvas that gave up its context cannot be used again, so each run gets a new one.
@@ -39,7 +41,7 @@ export default function Scene({ panes, children, intro = 'unroll', inner }: { pa
     if (!glass.current) return
     glass.current.still = still
     glass.current.wake()
-  }, [still, theme])
+  }, [still, theme, on])
 
   return (
     <div className={inner ? 'scene inner' : 'scene'} ref={root}>

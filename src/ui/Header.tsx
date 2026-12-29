@@ -64,7 +64,7 @@ export default function Header() {
           <path d="M4 8.5V4h4.5M15.5 4H20v4.5M20 15.5V20h-4.5M8.5 20H4v-4.5M12 7.5v9M8.5 9.5h7M8.5 12.5h7M9.5 15.5h5" />
         </svg>
       </button>
-      <button type="button" onClick={flip} aria-label={t(theme === 'dark' ? ui.toLight : ui.toDark)} title={t(theme === 'dark' ? ui.toLight : ui.toDark)}>
+      <button type="button" id="theme" onClick={flip} aria-label={t(theme === 'dark' ? ui.toLight : ui.toDark)} title={t(theme === 'dark' ? ui.toLight : ui.toDark)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d={theme === 'dark' ? 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M5.5 18.5l1.3-1.3M17.2 6.8l1.3-1.3' : 'M19.5 14.2A8 8 0 019.8 4.5a8 8 0 109.7 9.7z'} />
         </svg>
